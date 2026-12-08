@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bazaar Bridge Live – Shop Assistant</title>
+<meta name="claude:search" content="A hands-free billing assistant for a vegetable and fruit shop. It listens continuously to the ordinary conversation between customer and shop owner in English, Hindi or Kannada, works out who said what, tracks items, quoted prices, bargaining, payment, credit and discounts, saves each bill automatically and keeps a daily ledger with a text-file backup. Also known as a voice POS or haggling tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5ef;--card:#fff;--ink:#1f2a1f;--mut:#667066;--ac:#2e7d32;--ac2:#e8f3e8;--bd:#dfe3d8;--me:#e3f0ff;--ow:#fff2dd;--rd:#d32f2f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121612;--card:#1c231c;--ink:#e8efe8;--mut:#9aa89a;--ac:#6fcf76;--ac2:#243324;--bd:#2f3a2f;--me:#1d3350;--ow:#47381c}}
+:root[data-theme="dark"]{--bg:#121612;--card:#1c231c;--ink:#e8efe8;--mut:#9aa89a;--ac:#6fcf76;--ac2:#243324;--bd:#2f3a2f;--me:#1d3350;--ow:#47381c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Noto Sans Kannada",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}}
+label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+select,input[type=text],input[type=number]{width:100%;padding:8px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font:inherit}
+button{font:inherit;border:1px solid var(--ac);background:var(--ac2);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+button.pri{background:var(--ac);color:#fff}button.stop{border-color:var(--rd);background:transparent}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:120px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bd);display:inline-block}.dot.on{background:var(--rd);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+#live{min-height:46px;border:1px dashed var(--bd);border-radius:10px;padding:8px;color:var(--mut)}
+#turns{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.b{padding:8px 10px;border-radius:12px;max-width:94%}.b.c{background:var(--me);align-self:flex-start}.b.o{background:var(--ow);align-self:flex-end}
+.b small{color:var(--mut);display:block}.chip{display:inline-block;font-size:12px;background:var(--ac2);border-radius:999px;padding:1px 8px;margin:3px 3px 0 0}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:5px;text-align:left;vertical-align:middle}
+td input,td select{width:78px;padding:5px}.tag{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--ac2)}.tag.s{background:#ffe0b2;color:#5d3a00}
+.sum{white-space:pre-line;background:var(--bg);border-radius:10px;padding:8px;margin:8px 0}
+.big{font-size:18px;font-weight:700}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:var(--ac2);border-radius:10px;padding:6px 10px;font-size:13px}.stat b{display:block;font-size:16px}
+details summary{cursor:pointer;font-weight:600}details ul{margin:6px 0;padding-left:20px}details li{margin:2px 0}
+
+.mic{font-size:17px;padding:12px 22px}.mic.on{background:var(--rd);border-color:var(--rd);color:#fff}
+.sw{padding:0 8px;font-size:12px;border-radius:999px}
+#cd{background:#fff3cd;color:#5d4300;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.pill{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--ac2)}
+textarea{width:100%;padding:8px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+</style></head><body><main>
+<div class="top"><div><h1>🥬 Bazaar Bridge Live</h1><div class="sub">Just keep talking. The app listens, works out who said what, and keeps the bill and the ledger.</div></div>
+<div class="stats" id="stats"></div></div>
+
+<div class="card"><div class="row"><button class="pri mic" id="mic">🎙 Start shop session</button>
+<span class="pill" id="ls"></span><span class="sub" id="ms"></span></div>
+<div class="grid g2" style="margin-top:10px"><div><label for="cl">Customer’s language</label><select id="cl"></select></div>
+<div><label for="ol">Shop owner’s language</label><select id="ol"></select></div></div>
+<label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="en" checked> Also understand English (even when Kannada or Hindi is selected)</label>
+<label style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" id="alt" checked> Switch listening language automatically when quiet (customer ⇄ owner ⇄ English)</label>
+<div id="live" style="margin-top:8px">Tap Start once and leave the phone on the counter. Words appear here as they are heard.</div>
+<div class="row" style="margin-top:8px"><select id="tw" style="width:auto"><option value="">Auto speaker</option><option value="c">Customer</option><option value="o">Owner</option></select><input type="text" id="tx" placeholder="No mic? Type a line of the conversation"><button id="ts">Send</button></div></div>
+
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Everything heard (whole text)</h2><button id="an" class="pri">🔍 Analyse whole text</button></div>
+<textarea id="tr" rows="6" placeholder="Words appear here as they are heard, one line per spoken phrase. Correct any word, then press Analyse. Start a line with C: or O: to fix who said it."></textarea>
+<div class="sub">The whole text is re-read from the beginning every time something new is heard or edited.</div></div>
+
+<div id="cd" hidden>✔ Bill complete – saving in <b id="cdn"></b> s <button id="cdu" style="margin-left:8px">Undo</button> <button id="cds" class="pri">Save now</button></div>
+
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Conversation</h2><button id="cc">🗑 Clear conversation</button></div><div class="sub" style="margin:4px 0 8px">Tap a speaker tag to correct it (the bill is re-worked) or ✕ to delete one line. Clearing the conversation keeps the bill.</div><div id="turns"></div></div>
+
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Bill</h2><button id="ph"></button></div>
+<div class="row" style="margin:8px 0"><button class="pri" id="mb">🎤 Manual voice billing</button><input type="text" id="mt" placeholder="…or type: Onion 2 kg 50, Carrot 1 kg 60"><button id="ma">Apply</button></div>
+<div class="sub" id="mm" style="margin-bottom:6px">Not happy with the bill? Press the button and say the items, e.g. “Onion 2 kg 50, carrot 1 kg 60”. What you say replaces those rows; new items are added. Each item appears once, with one price.</div>
+<div class="sc"><table><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>₹ / unit</th><th></th><th>Amount</th><th></th></tr></thead><tbody id="bl"></tbody></table></div>
+<div class="sum" id="sm"></div>
+<div class="row"><div>Billed: <span class="big" id="bd"></span></div><div style="margin-left:auto">Paid ₹ <input type="number" id="pd" style="width:110px"></div></div>
+<div class="sub" id="ds" style="margin:6px 0"></div>
+<div class="row"><select id="me" style="width:auto"><option value="cash">Cash</option><option value="upi">UPI</option></select><input type="text" id="nm" placeholder="Customer name (optional)"><label style="margin:0;display:flex;gap:4px;align-items:center"><input type="checkbox" id="cr"> Pay later (udhaar)</label></div>
+<div class="row" style="margin-top:8px"><button class="pri" id="done">✔ Transaction completed</button><button id="say">🔊 Say total</button><button id="clr">Discard bill &amp; conversation</button></div></div>
+
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Transactions</h2><select id="hv" style="width:auto"><option value="t">Today</option><option value="a">All days</option></select></div><div class="sc"><table id="rp"></table></div><br><div class="sc"><table id="hs"></table></div>
+<div class="row" style="margin-top:8px"><button id="dt">🗑 Delete today’s transactions</button><button id="da">🗑 Delete all transactions</button></div></div>
+
+<div class="card"><h2>Backup</h2><div class="sub" id="bk"></div>
+<div class="row" style="margin-top:8px"><button id="lk" hidden>📁 Link backup text file</button><button id="sv" hidden>💾 Save backup (.txt)</button><button id="ec" hidden>⬇ Ledger (.csv)</button><label style="margin:0">Restore from file <input type="file" id="im" accept=".txt,.json"></label></div></div>
+
+<div class="card"><h2>➕ Add or update an item (voice)</h2><div class="sub">Say for example “Drumstick 80 per kg” or “Onion 45”, in Kannada, Hindi or English. You can check it before saving.</div>
+<div class="row" style="margin-top:8px"><select id="al" style="width:auto"></select><button id="vm">🎤 Speak</button><input type="text" id="vt" placeholder="…or type it"><button id="vs">Add</button></div>
+<div class="row" id="vr" hidden style="margin-top:8px"><input type="text" id="vn" placeholder="Item name"><input type="number" id="vp" style="width:90px" placeholder="₹"><select id="vu" style="width:auto"></select><button class="pri" id="vok">Save item</button><button id="vno">Cancel</button></div><div class="sub" id="vh"></div></div>
+<div class="card"><details><summary>Price database (₹ per usual unit)</summary><div class="sc"><table id="pm"></table></div></details><br>
+<details><summary>Technical requirements, speech limits and where it can fail</summary>
+<h2 style="margin-top:8px">How “who said what” works</h2><ul>
+<li>A browser microphone gives one stream of text with no voice identity, so each spoken line is attributed by business logic: question and request words (“how much”, “give me”, “reduce”) point to the customer; quotes, “not possible”, “anything else”, totals and a bare number after a question point to the owner; turn-taking breaks ties.</li>
+<li>Lines are tagged with a confidence mark (?) when unsure. Tapping the tag swaps the speaker and re-reads the whole conversation.</li>
+<li>For certainty in production: two lapel microphones, or a speaker-diarisation service, or a cloud model that also reads the whole dialogue.</li></ul>
+<h2>Whole-text analysis</h2><ul>
+<li>Every phrase the recogniser returns is kept as typed text in “Everything heard”. After each new phrase, or any edit, the app resets and re-reads the entire text from the start, using the following phrase as a hint for who spoke, so one misheard fragment cannot corrupt the bill.</li>
+<li>Each item has exactly one row and one rate. The manual voice-billing button and table edits are kept as overrides that always win over what was inferred from the conversation.</li></ul>
+<h2>Technical requisites</h2><ul>
+<li>Streaming speech-to-text with interim results (here the browser’s Web Speech API: Chrome, Edge or Safari, internet, microphone permission) for en-IN, hi-IN, kn-IN; it runs one language at a time, so mixed-language shops alternate languages when quiet.</li>
+<li>Transcript clean-up (fillers, repeats, punctuation), an item lexicon with aliases and romanised spellings, number words, units, price/agree/refuse/total/credit words and a deal state machine (current item, owner quote, customer offer, stage, payment).</li>
+<li>Price rules: the owner’s latest quote beats the database for that bill only; “ok” accepts the last offer; quantity plus “for” gives a per-unit rate; billed and paid stay separate and earnings count what was paid.</li>
+<li>Storage: automatic browser storage (restored silently after refresh) plus a text-file backup written through the File System Access API when the page is opened in Chrome or Edge as a normal page. Inside some embedded views the browser blocks file pickers; then the Save backup button is used.</li></ul>
+<h2>Speech speed</h2><p>Cloud recognisers handle normal to brisk speech (roughly up to 150–180 words/min) in a quiet shop. Above about 200 wpm, with overlapping voices or swallowed words, accuracy falls; numbers and short words (“do”, “ek”, “ಒಂದು”) fail first. These are estimates, not measurements.</p>
+<h2>Known failure scenarios</h2><ul>
+<li>Both people talking together, crowd or traffic noise, or a second customer joining the talk.</li>
+<li>Many short replies that look alike (“ok”, “yes”) – attribution then relies on context and may be wrong; swap it with one tap.</li>
+<li>Different languages in one sentence (the app understands English words and numbers alongside Kannada or Hindi, but the recogniser itself hears one language at a time), dialects, item names not in the lexicon (e.g. drumstick, raw banana).</li>
+<li>Numbers misheard (fifty/fifteen, sixty/sixteen) or a quantity and a price said together without units.</li>
+<li>An owner quoting one price for several items, a price per piece for kg-priced goods, or sarcasm and indirect refusals.</li>
+<li>Phone locked or sleeping, no internet, blocked microphone, or unsupported browser (the typing box still works).</li>
+<li>New items added by voice with unusual or misheard names – always check the review box before saving.</li>
+<li>Browser data cleared, private mode, or a different device – keep the text backup file.</li></ul>
+<p class="sub">Always glance at the bill: every quantity, unit and rate can be corrected by hand.</p></details></div>
+</main>
+<script>
+const LG=['en','hi','kn'],LN={en:'English',hi:'हिन्दी (Hindi)',kn:'ಕನ್ನಡ (Kannada)'},BCP={en:'en-IN',hi:'hi-IN',kn:'kn-IN'};
+// emoji, ₹ per base unit, base unit, en, hi, kn  ("|" = alternate names / romanised)
+const I=[
+['🍅',40,'kg','Tomato','टमाटर|tamatar','ಟೊಮೇಟೊ|ಟೊಮ್ಯಾಟೊ|ಟೊಮೆಟೊ|tomato'],
+['🥔',30,'kg','Potato','आलू|aloo','ಆಲೂಗಡ್ಡೆ|ಆಲೂಗೆಡ್ಡೆ|aloogadde'],
+['🧅',35,'kg','Onion','प्याज|प्याज़|pyaz','ಈರುಳ್ಳಿ|eerulli'],
+['🍆',50,'kg','Brinjal|eggplant|aubergine','बैंगन|baingan','ಬದನೆಕಾಯಿ|badanekayi'],
+['🥬',60,'kg','Okra|ladies finger|lady finger','भिंडी|bhindi','ಬೆಂಡೆಕಾಯಿ|bendekayi'],
+['🥕',55,'kg','Carrot','गाजर|gajar','ಕ್ಯಾರೆಟ್|carrot'],
+['🥬',30,'kg','Cabbage','पत्तागोभी|पत्ता गोभी|patta gobhi','ಎಲೆಕೋಸು|ಕ್ಯಾಬೇಜ್|elekosu'],
+['🥦',45,'kg','Cauliflower','फूलगोभी|फूल गोभी|phool gobhi','ಹೂಕೋಸು|hookosu'],
+['🌶️',80,'kg','Green chilli|green chili|chilli','हरी मिर्च|hari mirch','ಹಸಿಮೆಣಸಿನಕಾಯಿ|ಹಸಿರು ಮೆಣಸಿನಕಾಯಿ|menasinakayi'],
+['🥒',40,'kg','Cucumber','खीरा|kheera','ಸೌತೆಕಾಯಿ|sautekayi'],
+['🍃',20,'bn','Spinach','पालक|palak','ಪಾಲಕ್ ಸೊಪ್ಪು|ಪಾಲಕ್|palak'],
+['🥒',35,'kg','Bottle gourd','लौकी|lauki','ಸೋರೆಕಾಯಿ|sorekayi'],
+['🥒',60,'kg','Bitter gourd','करेला|karela','ಹಾಗಲಕಾಯಿ|hagalakayi'],
+['🫛',70,'kg','Beans|green beans','बीन्स|फलियां|beans','ಬೀನ್ಸ್|beans'],
+['🟢',90,'kg','Peas|green peas','मटर|matar','ಬಟಾಣಿ|batani'],
+['🧄',200,'kg','Garlic','लहसुन|lahsun','ಬೆಳ್ಳುಳ್ಳಿ|bellulli'],
+['🫚',160,'kg','Ginger','अदरक|adrak','ಶುಂಠಿ|shunti'],
+['🌿',15,'bn','Coriander|cilantro','धनिया|dhaniya','ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು|ಕೊತ್ತಂಬರಿ|kothambari'],
+['🍋',60,'dz','Lemon|lime','नींबू|nimbu','ನಿಂಬೆಹಣ್ಣು|ನಿಂಬೆ|nimbe'],
+['🍌',60,'dz','Banana','केला|kela','ಬಾಳೆಹಣ್ಣು|balehannu'],
+['🍎',180,'kg','Apple','सेब|seb','ಸೇಬು|sebu'],
+['🥭',150,'kg','Mango','आम|aam','ಮಾವಿನಹಣ್ಣು|ಮಾವು|mavinahannu'],
+['🍊',100,'kg','Orange','संतरा|santra','ಕಿತ್ತಳೆ|kittale'],
+['🍇',120,'kg','Grapes','अंगूर|angoor','ದ್ರಾಕ್ಷಿ|drakshi'],
+['🍎',160,'kg','Pomegranate','अनार|anar','ದಾಳಿಂಬೆ|dalimbe']];
+const NUM=[[.25,'quarter','पाव|paav','ಕಾಲು|kaalu'],[.5,'half','आधा|aadha|adha','ಅರ್ಧ|ಅರ|ardha'],
+[1,'one|a|an','एक|ek','ಒಂದು|ondu'],[2,'two','दो|do','ಎರಡು|eradu'],[3,'three','तीन|teen','ಮೂರು|mooru'],[4,'four','चार|char','ನಾಲ್ಕು|naalku'],
+[5,'five','पांच|पाँच|paanch','ಐದು|aidu'],[6,'six','छह|छः|chhe','ಆರು|aaru'],[7,'seven','सात|saat','ಏಳು|elu'],[8,'eight','आठ|aath','ಎಂಟು|entu'],
+[9,'nine','नौ|nau','ಒಂಬತ್ತು|ombattu'],[10,'ten','दस|das','ಹತ್ತು|hattu'],[12,'twelve','बारह|barah','ಹನ್ನೆರಡು|hanneradu'],
+[20,'twenty','बीस|bees','ಇಪ್ಪತ್ತು|ippattu'],[30,'thirty','तीस|tees','ಮೂವತ್ತು|moovattu'],[40,'forty','चालीस|chalis','ನಲವತ್ತು|nalavattu'],
+[50,'fifty','पचास|pachas','ಐವತ್ತು|aivattu'],[60,'sixty','साठ|saath','ಅರವತ್ತು|aravattu'],[70,'seventy','सत्तर|sattar','ಎಪ್ಪತ್ತು|eppattu'],
+[80,'eighty','अस्सी|assi','ಎಂಬತ್ತು|embattu'],[90,'ninety','नब्बे|nabbe','ತೊಂಬತ್ತು|tombattu'],[100,'hundred','सौ|sau','ನೂರು|nooru']];
+const U={kg:['kg|kilo|kilogram','किलो|kilo|केजी','ಕೆಜಿ|ಕಿಲೋ|kilo'],g:['gram|gm','ग्राम|gram','ಗ್ರಾಂ|gram'],pc:['piece|pcs','पीस|नग|piece','ತುಂಡು|ಪೀಸ್|piece'],
+dz:['dozen','दर्जन|dozen','ಡಜನ್|dozen'],bn:['bunch','गुच्छा|गड्डी|bunch','ಕಟ್ಟು|bunch']};
+const UN={kg:'kg',g:'g',pc:'pc',dz:'dozen',bn:'bunch'};
+const PWR=/\brs\b\.?|₹|rupee|rupaye|रुपए|रुपये|रुपया|ರೂಪಾಯಿ|ರೂ/i,AGR=/\b(ok|okay|fine|deal|done|alright|sure|yes)\b|ठीक|हाँ|हां|चलो|ಸರಿ|ಆಯ್ತು|ಆಯಿತು|ಓಕೆ/i,
+NOR=/\b(no|not possible|cannot|can't)\b|नहीं|नही|ಇಲ್ಲ|ಆಗಲ್ಲ|ಸಾಧ್ಯವಿಲ್ಲ/i,FOR=/\b(for|total)\b|के लिए|ಕ್ಕೆ|ಗೆ/i,TOT=/\b(total|bill|pay|payment)\b|कुल|बिल|ಒಟ್ಟು|ಬಿಲ್/i;
+const FILL=new Set(['um','umm','uh','uhh','uhm','er','erm','ah','oh','hmm','hm','mm','mmm','अं','उम','उम्म','हम्म','अरे','ओह','ऊं','ಅಂ','ಉಂ','ಓ','ಊಂ','ಹ್ಮ್']);
+const XT={Tomato:['टोमेटो','ಟೊಮೆಟೊ'],Potato:['पोटैटो|पोटेटो','ಪೊಟ್ಯಾಟೊ|ಪೊಟಾಟೊ'],Onion:['ऑनियन|अनियन','ಆನಿಯನ್'],Banana:['बनाना','ಬನಾನ'],Apple:['एप्पल|ऐपल','ಆಪಲ್|ಆಪಲ್ಸ್'],Mango:['मैंगो','ಮ್ಯಾಂಗೋ'],Orange:['ऑरेंज','ಆರೆಂಜ್'],Grapes:['ग्रेप्स','ಗ್ರೇಪ್ಸ್'],Lemon:['लेमन','ಲೆಮನ್'],Ginger:['जिंजर','ಜಿಂಜರ್'],Garlic:['गार्लिक','ಗಾರ್ಲಿಕ್'],Cabbage:['कैबेज','ಕ್ಯಾಬೇಜ್'],Cauliflower:['कॉलीफ्लावर','ಕಾಲಿಫ್ಲವರ್'],Cucumber:['क्यूकंबर','ಕ್ಯೂಕಂಬರ್'],Carrot:['कैरट','ಕ್ಯಾರೆಟ್']};
+I.forEach(r=>{const x=XT[r[3].split('|')[0]];if(x){r[4]+='|'+x[0];r[5]+='|'+x[1];}});
+const NX={.5:['हाफ','ಹಾಫ್'],1:['','ಒನ್'],3:['थ्री','ತ್ರೀ'],4:['फोर','ಫೋರ್'],5:['फाइव','ಫೈವ್']};
+NUM.forEach(n=>{const x=NX[n[0]];if(x){if(x[0])n[2]+='|'+x[0];n[3]+='|'+x[1];}});U.kg[2]+='|ಕೇಜಿ|ಕೆ.ಜಿ';U.g[2]+='|ಗ್ರಾಮ್';
+const $=i=>document.getElementById(i),nm=s=>s.split('|')[0],lk=L=>LG.indexOf(L),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const B=id=>I[id][2],day=d=>new Date(d).toLocaleDateString('en-CA'),nmI=(id,L)=>nm(I[id][3+lk(L)]);
+const F=(u,b)=>u===b?1:u==='g'&&b==='kg'?.001:u==='kg'&&b==='g'?1000:u==='pc'&&b==='dz'?1/12:u==='dz'&&b==='pc'?12:null;
+const R=v=>'₹'+(Math.round(v*100)/100);
+const CQ=/\b(how much|what'?s the (price|rate)|what is the (price|rate)|give me|i (want|need)|i'?ll take|please give|reduce|cheaper|too much|costly|expensive|discount|little less|last price|why)\b|कितने का|कितना|कितने|दे दो|दीजिए|चाहिए|कम कर|महंगा|ज्यादा|ಎಷ್ಟು|ಕೊಡಿ|ಬೇಕು|ಕಡಿಮೆ|ದುಬಾರಿ|ಜಾಸ್ತಿ/i,
+OW=/\b(welcome|how can i help|what (do you|would you) (want|like)|anything else|not possible|can'?t|cannot|fresh|final price|total (is|will)|come again|sir|madam)\b|स्वागत|बताइए|बोलिए|क्या चाहिए|और कुछ|नहीं हो|ताज़ा|ताजा|ಸ್ವಾಗತ|ಏನು ಬೇಕು|ಇನ್ನೇನು|ಆಗಲ್ಲ|ತಾಜಾ/i,
+CHEAP=/reduce|cheaper|less|costly|expensive|too much|discount|कम|महंगा|ज्यादा|ಕಡಿಮೆ|ದುಬಾರಿ|ಜಾಸ್ತಿ/i,
+DONE=/that'?s (all|it)|nothing else|that is all|\bbas\b|बस|ಅಷ್ಟೇ|ಸಾಕು/i,CLOSE=/thank|thanks|\bbye\b|धन्यवाद|शुक्रिया|ಧನ್ಯವಾದ|ಥ್ಯಾಂಕ್ಸ್/i,
+CRED=/credit|udhaar|udhar|later|tomorrow|उधार|कल दे|ಸಾಲ|ಉದ್ರಿ|ನಾಳೆ/i,UPI=/\b(upi|gpay|google pay|phonepe|paytm|qr)\b|यूपीआई|ಯುಪಿಐ/i,CASH=/\bcash\b|नकद|ನಗದು|ಕ್ಯಾಶ್/i,GREET=/\b(hello|hi|namaste|good (morning|evening))\b|नमस्ते|ನಮಸ್ಕಾರ/i;
+let cl='kn',ol='en',rl='kn';
+
+/* ---------- ledger: automatic browser storage ---------- */
+const K='bb_ledger_v2',KB='bb_ledger_v2_bak',KD='bb_draft_v2';
+function ldL(){for(const k of[K,KB]){try{const v=JSON.parse(localStorage.getItem(k));if(v&&Array.isArray(v.tx))return v;}catch(e){}}return null}
+let LED=ldL();
+function svL(){const s=JSON.stringify(LED);try{const cur=localStorage.getItem(K);if(cur)localStorage.setItem(KB,cur);localStorage.setItem(K,s);}catch(e){}}
+if(!LED){LED={v:2,created:Date.now(),tx:[],prices:{}};svL();}
+LED.prices=LED.prices||{};LED.custom=LED.custom||[];LED.deleted=LED.deleted||[];LED.custom.forEach(r=>I.push(r));
+const price=id=>LED.prices[id]||I[id][1];
+const blank=()=>({raw:[],mo:{},paidM:null,phM:null,lines:[],ctx:null,phase:'items',turns:[],paid:null,pay:null,last:null,credit:false,name:'',method:'cash'});
+let S=blank();try{const d=JSON.parse(localStorage.getItem(KD));if(d&&Array.isArray(d.lines))S=Object.assign(blank(),d);}catch(e){}
+const svD=()=>{try{localStorage.setItem(KD,JSON.stringify(S));}catch(e){}};
+function mergeLed(d){if(!d||!Array.isArray(d.tx))return;const del=new Set([...LED.deleted,...(d.deleted||[])]);LED.deleted=[...del];
+ const have=new Set(LED.tx.map(t=>t.id));d.tx.forEach(t=>{if(!have.has(t.id))LED.tx.push(t);});LED.tx=LED.tx.filter(t=>!del.has(t.id));LED.tx.sort((a,b)=>a.ts-b.ts);
+ (d.custom||[]).forEach(r=>{if(!LED.custom.some(c=>c[3]===r[3]&&c[4]===r[4]&&c[5]===r[5])){LED.custom.push(r);I.push(r);}});
+ LED.prices=Object.assign({},d.prices||{},LED.prices);svL();}
+
+/* ---------- text-file backup (File System Access API) ---------- */
+let FH=null,DL=null,unsaved=0;const FSA=!!window.showSaveFilePicker;
+const idb=(mode,fn)=>new Promise((res,rej)=>{const r=indexedDB.open('bbfs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>rej(r.error);
+ r.onsuccess=()=>{const t=r.result.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);};});
+const ftxt=()=>'# Bazaar Bridge ledger (JSON after this line) - do not edit by hand\n'+JSON.stringify(LED);
+async function perm(ask){if(!FH)return false;try{if(await FH.queryPermission({mode:'readwrite'})==='granted')return true;return ask&&(await FH.requestPermission({mode:'readwrite'}))==='granted';}catch(e){return false;}}
+async function pull(ask){if(!await perm(ask))return;try{const t=await(await FH.getFile()).text(),i=t.indexOf('{');if(i>=0)mergeLed(JSON.parse(t.slice(i)));}catch(e){}}
+async function push(){if(!FH||!await perm(false))return false;try{const w=await FH.createWritable();await w.write(ftxt());await w.close();return true;}catch(e){return false;}}
+async function link(){try{FH=await showSaveFilePicker({suggestedName:'bazaar-bridge-ledger.txt',types:[{description:'Text',accept:{'text/plain':['.txt']}}]});try{await idb('readwrite',s=>s.put(FH,'fh'));}catch(e){}await pull(true);await push();unsaved=0;}catch(e){}bk();render();}
+function bk(){$('bk').textContent=FH?'✓ Backup text file linked – every completed bill is written to it automatically.':
+ 'Bills are kept automatically in this browser and restored after a refresh.'+(unsaved?` ${unsaved} new bill(s) not yet in a backup file – press Save backup.`:'')+(FSA?'':' (Direct file linking isn’t available in this view.)');
+ $('lk').hidden=!FSA||!!FH;$('sv').hidden=!DL;$('ec').hidden=!DL;}
+(async()=>{await 0;try{DL=window.claude?await claude.use('downloads'):null;}catch(e){DL=null;}
+ if(FSA)try{FH=await idb('readonly',s=>s.get('fh'));if(FH)await pull(false);}catch(e){}renderPM();bk();render();})();
+const save=async(n,s,t)=>{try{await DL.save({filename:n,data:new Blob([s],{type:t})});return true;}catch(e){return false;}};
+
+/* ---------- clean-up & tokenising ---------- */
+const nz=x=>x.toLowerCase().replace(/[.,!?।…]/g,'');
+function clean(t){const w=t.replace(/\s+/g,' ').trim().split(' ').filter(x=>x&&!FILL.has(nz(x)));const o=[];
+ for(const x of w){const p=o[o.length-1];if(p&&nz(p)===nz(x))continue;o.push(x);}
+ for(let i=0;i+3<o.length;){if(nz(o[i])===nz(o[i+2])&&nz(o[i+1])===nz(o[i+3]))o.splice(i+2,2);else i++;}
+ let s=o.join(' ');if(!s)return s;s=s[0].toUpperCase()+s.slice(1);
+ if(!/[.?!।]$/.test(s))s+=(/^(how|what|why|can|could|do|does|is|are|will|where|when|which)\b/i.test(s)||/क्या|कितना|कितने|क्यों|कैसे|ಎಷ್ಟು|ಏನು|ಯಾಕೆ|ಹೇಗೆ|ಎಲ್ಲಿ/.test(s))?'?':'.';return s;}
+function occ(t,a){const r=[];if(/^[a-z0-9 ]+$/.test(a)){const re=new RegExp('\\b'+a+'(?:e?s)?\\b','g');let m;while(m=re.exec(t))r.push([m.index,m[0].length]);}
+ else{let i=-1;while((i=t.indexOf(a,i+1))>=0)r.push([i,a.length]);}return r;}
+const langs=(t,r)=>/[\u0C80-\u0CFF]/.test(t)?['kn','en']:/[\u0900-\u097F]/.test(t)?['hi','en']:[...new Set(['en',r,cl,ol])];
+function tok(text,rlang){const ks=langs(text,rlang).map(lk);let t=text.toLowerCase();const items=[],units=[],nums=[];
+ const sc=(list,out)=>{const f=[];list.forEach(([key,s])=>s.split('|').forEach(a=>f.push([key,a.toLowerCase()])));f.sort((x,y)=>y[1].length-x[1].length);
+  for(const[key,a]of f)for(const[p,l]of occ(t,a)){if(t.slice(p,p+l).includes('#'))continue;out.push({key,p,l});t=t.slice(0,p)+'#'.repeat(l)+t.slice(p+l);}};
+ sc(ks.flatMap(k=>I.flatMap((x,i)=>x[6]?[]:[[i,x[3+k]]])),items);sc(ks.flatMap(k=>Object.entries(U).map(([a,v])=>[a,v[k]])),units);sc(ks.flatMap(k=>NUM.map(n=>[n[0],n[1+k]])),nums);
+ nums.forEach(n=>n.v=n.key);let m;const re=/\d+(?:\.\d+)?/g;while(m=re.exec(t))nums.push({key:+m[0],v:+m[0],p:m.index,l:m[0].length});
+ nums.sort((a,b)=>a.p-b.p);
+ for(let i=0;i<nums.length-1;i++){const a=nums[i],b=nums[i+1];if(a.v>=20&&a.v<100&&a.v%10===0&&b.v>=1&&b.v<10&&b.p-(a.p+a.l)<=2){a.v+=b.v;a.l=b.p+b.l-a.p;nums.splice(i+1,1);}}
+ items.sort((a,b)=>a.p-b.p);units.sort((a,b)=>a.p-b.p);
+ nums.forEach(n=>{n.ua=units.find(u=>u.p>=n.p+n.l&&u.p-(n.p+n.l)<=2);n.ub=units.find(u=>u.p+u.l<=n.p&&n.p-(u.p+u.l)<=2);});
+ return{items,units,nums};}
+
+/* ---------- who said it? ---------- */
+function guess(text,L,nx){const T=tok(text,L),pw=PWR.test(text),bare=T.nums.filter(n=>!n.ua),cur=S.ctx!=null?S.lines.find(l=>l.id===S.ctx):null;let c=0,o=0;
+ if(CQ.test(text))c+=3;if(OW.test(text))o+=3;if(CHEAP.test(text))c+=2;if(/\?$/.test(text)&&!OW.test(text))c+=1;
+ if(!S.turns.length&&GREET.test(text))c+=2;
+ if(S.phase==='items'){
+  if(bare.length&&!T.items.length&&!CQ.test(text)&&!CHEAP.test(text))o+=S.last==='c'?3:1;
+  if(T.items.length&&!bare.length&&!pw)c+=S.last==='o'?2:1;
+  if(AGR.test(text)&&!bare.length&&!T.items.length){if(cur&&cur.offer!=null)o+=3;else c+=1;}
+  if(NOR.test(text))o+=2;
+ }else{
+  if(bare.length&&!CQ.test(text)&&!CHEAP.test(text)&&S.last==='c')o+=2;
+  if(AGR.test(text)&&!bare.length)o+=2;
+ }
+ if(nx&&S.phase==='items'){const N=tok(nx,L);if(!N.items.length&&N.nums.some(n=>!n.ua)&&!CQ.test(nx)&&!CHEAP.test(nx)&&T.items.length&&!bare.length)c+=2;}
+ if(S.last==='c')o+=1;else if(S.last==='o')c+=1;
+ return{who:c>o?'c':o>c?'o':(S.last==='c'?'o':'c'),conf:Math.abs(c-o)};}
+
+/* ---------- deal engine ---------- */
+const ln=id=>{let x=S.lines.find(l=>l.id===id);if(!x){x={id,qty:1,unit:B(id),rate:price(id),src:'db',offer:null};S.lines.push(x);}return x;};
+const rb=(l,p,u)=>p/(F(u||B(l.id),B(l.id))||1);
+const amt=l=>Math.round(l.qty*(F(l.unit,B(l.id))||1)*l.rate);
+const bill=()=>S.lines.reduce((s,l)=>s+amt(l),0);
+function proc(who,text,L){const T=tok(text,L),acts=[],pw=PWR.test(text),ag=AGR.test(text)&&!NOR.test(text),tt=TOT.test(text)||DONE.test(text),fr=FOR.test(text);
+ const near=p=>T.items.reduce((a,b)=>Math.abs(b.p-p)<Math.abs(a.p-p)?b:a),qn=T.nums.filter(n=>n.ua);
+ if(T.items.length){T.items.forEach(x=>{S.ctx=x.key;ln(x.key);});if(S.phase==='pay')S.phase='items';}
+ const cur=S.ctx!=null?ln(S.ctx):null;
+ if(tt&&!T.items.length&&!qn.length&&S.lines.length&&S.phase==='items'){S.phase='pay';acts.push('→ payment stage');}
+ if(who==='c'){
+  if(T.items.length)T.items.forEach(x=>acts.push((qn.length?'wants':'asks about')+' '+I[x.key][0]+' '+nmI(x.key,ol)));
+  if(S.phase==='pay'){const n=T.nums.filter(n=>!n.ua).pop();if(n){S.pay=n.v;acts.push('wants to pay '+R(n.v));}}
+  else if(cur){
+   T.nums.forEach(n=>{const l=T.items.length?ln(near(n.p).key):cur;
+    if(n.ua||(!pw&&n.v<10&&!n.ub)){l.qty=n.v;if(n.ua)l.unit=n.ua.key;acts.push('quantity '+n.v+' '+UN[l.unit]+' '+nmI(l.id,ol));}});
+   const pn=T.nums.filter(n=>!n.ua&&(pw||n.v>=10)).pop();
+   if(pn){const q=qn[0],r=q&&fr?rb(cur,pn.v/q.v,q.ua.key):rb(cur,pn.v,pn.ub&&pn.ub.key);
+    if(Math.abs(r-cur.rate)>.01){cur.offer=r;acts.push('offers '+R(r)+'/'+UN[B(cur.id)]+' for '+nmI(cur.id,ol));}}}
+ }else{
+  if(S.phase==='pay'){const n=T.nums.filter(n=>!n.ua).pop();
+   if(n&&!tt){S.paid=n.v;acts.push('final payment '+R(n.v));}
+   else if(!n&&ag&&S.pay!=null){S.paid=S.pay;acts.push('agrees payment '+R(S.pay));}}
+  else if(cur){
+   qn.forEach(n=>{cur.qty=n.v;cur.unit=n.ua.key;acts.push('quantity '+n.v+' '+UN[n.ua.key]);});
+   const pn=T.nums.filter(n=>!n.ua).pop();
+   if(pn){const q=qn[0],r=q&&fr?rb(cur,pn.v/q.v,q.ua.key):rb(cur,pn.v,pn.ub&&pn.ub.key);cur.rate=r;cur.src='said';cur.offer=null;acts.push('quotes '+R(r)+'/'+UN[B(cur.id)]+' '+nmI(cur.id,ol));}
+   else if(ag&&cur.offer!=null){cur.rate=cur.offer;cur.src='said';acts.push('agrees '+R(cur.offer)+'/'+UN[B(cur.id)]);cur.offer=null;}
+   else if(NOR.test(text)&&cur.offer!=null)acts.push('refuses offer');}
+  if(T.items.length&&!acts.length)acts.push('mentions '+nmI(S.ctx,ol));}
+ if(S.phase==='pay'){if(UPI.test(text)){S.method='upi';acts.push('pays by UPI');}else if(CASH.test(text)){S.method='cash';acts.push('pays cash');}
+  if(CRED.test(text)){S.credit=true;acts.push('pay later');}}
+ return acts;}
+let undoneAt=-1,anT=null;
+function applyMo(){Object.entries(S.mo).forEach(([id,m])=>{id=+id;if(m.del){S.lines=S.lines.filter(l=>l.id!==id);return;}const l=ln(id);
+  if(m.qty!=null)l.qty=m.qty;if(m.unit)l.unit=m.unit;if(m.rate!=null){l.rate=m.rate;l.src='manual';l.offer=null;}});
+ S.lines=S.lines.filter((l,i,a)=>a.findIndex(x=>x.id===l.id)===i);}
+/* the whole heard text is re-read from the start every time */
+function analyse(){clearTimeout(anT);const k={credit:S.credit,name:S.name,method:S.method,raw:S.raw,mo:S.mo,paidM:S.paidM,phM:S.phM};S=Object.assign(blank(),k);
+ const parts=[];S.raw.forEach((r,li)=>r.t.split(/[.?!।]+\s*/).filter(x=>x.trim()).forEach(p=>parts.push({p,r,li})));
+ parts.forEach((x,i)=>{const c=clean(x.p);if(!c)return;const g=x.r.who?{who:x.r.who,conf:9}:guess(c,x.r.L,parts[i+1]?parts[i+1].p:null);
+  const t={who:g.who,conf:g.conf,raw:x.p,c,L:x.r.L,li:x.li};S.turns.push(t);t.acts=proc(t.who,c,t.L);S.last=t.who;});
+ applyMo();if(S.paidM!=null)S.paid=S.paidM;if(S.phM)S.phase=S.phM;
+ const lt=S.turns[S.turns.length-1];
+ if(cd&&lt&&tok(lt.c,lt.L).items.length)cancelCd();
+ if(S.phase==='pay'&&S.lines.length&&lt&&CLOSE.test(lt.c)&&S.raw.length>undoneAt)startCd();
+ render();}
+function addRaw(t,L,who,deb){t=t.trim();if(!t)return;const r={t,L};if(who)r.who=who;S.raw.push(r);S.phM=null;if(deb){clearTimeout(anT);anT=setTimeout(analyse,500);}else analyse();}
+function readTr(){const ls=$('tr').value.split('\n').map(x=>x.trim()).filter(Boolean);S.raw=ls.map((x,i)=>{const m=x.match(/^([CcOo])\s*[:：]\s*(.*)$/);const r={t:m?m[2]:x,L:(S.raw[i]&&S.raw[i].L)||rl};if(m)r.who=m[1].toLowerCase();return r;});}
+
+/* ---------- auto-save countdown ---------- */
+let cd=null;
+function showCd(){$('cd').hidden=!cd;if(cd)$('cdn').textContent=cd.n;}
+function startCd(){if(cd)return;cd={n:8};cd.t=setInterval(()=>{cd.n--;if(cd.n<=0)complete();else showCd();},1000);showCd();}
+function cancelCd(){if(cd){clearInterval(cd.t);cd=null;}showCd();}
+
+/* ---------- continuous listening ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let on=false,rec=null,got=false,lastTxt='',lastT=0,wl=null;
+const live=(it,msg)=>{$('live').innerHTML=(msg?esc(msg):'')+(it?'🎤 '+esc(it):'')||'🎤 Listening…';};
+function syncLang(){$('ls').textContent=on?'Listening: '+LN[rl]:'';}
+function feed(t){const o=t.trim();t=o;if(lastTxt&&t.startsWith(lastTxt)&&Date.now()-lastT<4000)t=t.slice(lastTxt.length).trim();
+ if(!t||(o===lastTxt&&Date.now()-lastT<2500))return;lastTxt=o;lastT=Date.now();addRaw(t,rl,null,true);}
+let pi='';
+function openRec(){rec=new SR();rec.lang=BCP[rl];rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;got=false;pi='';
+ rec.onresult=e=>{let it='';$('ms').textContent='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){got=true;pi='';feed(r[0].transcript);}else it+=r[0].transcript;}pi=it;live(it);};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')stopRec('Microphone is blocked here – you can type below.');else if(e.error!=='no-speech'&&e.error!=='aborted')$('ms').textContent='Mic: '+e.error+' (retrying)';};
+ rec.onend=()=>{if(pi.trim()){got=true;feed(pi);pi='';}if(!on)return;if(!got&&$('alt').checked){const L2=[...new Set([cl,ol,...($('en').checked?['en']:[])])];if(L2.length>1)rl=L2[(L2.indexOf(rl)+1)%L2.length];}syncLang();setTimeout(()=>{if(on)try{openRec();}catch(e){}},250);};
+ try{rec.start();}catch(e){}}
+function startRec(){if(!SR){live('','Speech recognition isn’t available in this browser or view – please type below.');return;}
+ on=true;rl=ol;$('mic').textContent='⏹ Stop session';$('mic').classList.add('on');syncLang();live('');
+ if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wl=w).catch(()=>{});
+ perm(true).then(()=>{});openRec();}
+function stopRec(msg){on=false;if(pi.trim()){feed(pi);pi='';}try{rec.onend=null;rec.stop();}catch(e){}try{wl&&wl.release();}catch(e){}wl=null;$('mic').textContent='🎙 Start shop session';$('mic').classList.remove('on');syncLang();live('',msg||'Session stopped.');}
+
+/* ---------- render ---------- */
+function render(){
+ $('turns').innerHTML=S.turns.map((t,i)=>`<div class="b ${t.who}"><small><button class="sw" data-t="${i}">${t.who==='c'?'🧑 Customer':'🧑‍🌾 Owner'} ⇄</button> <button class="sw" data-d="${i}" title="delete this line">✕</button>${t.conf<2?' <b title="unsure">?</b>':''}${nz(t.raw).replace(/\s/g,'')!==nz(t.c).replace(/\s/g,'')?' · heard: '+esc(t.raw):''}</small>${esc(t.c)}<div>${t.acts.map(a=>`<span class="chip">${esc(a)}</span>`).join('')}</div></div>`).join('')||'<span class="sub">The conversation, who said it, and what the app understood will appear here.</span>';
+ $('turns').scrollTop=1e9;
+ $('bl').innerHTML=S.lines.map((l,i)=>`<tr><td>${I[l.id][0]} ${esc(nmI(l.id,ol))}<div class="sub">${esc(nmI(l.id,cl))}</div></td>
+ <td><input type="number" step="any" data-i="${i}" data-f="qty" value="${l.qty}"></td>
+ <td><select data-i="${i}" data-f="unit">${Object.keys(UN).map(u=>`<option value="${u}"${u===l.unit?' selected':''}>${UN[u]}</option>`).join('')}</select></td>
+ <td><input type="number" step="any" data-i="${i}" data-f="rate" value="${Math.round(l.rate*100)/100}"></td>
+ <td><span class="tag ${l.src==='db'?'':'s'}">${l.src==='manual'?'manual':l.src==='said'?'said':'list '+R(price(l.id))}</span>${l.offer!=null?`<div class="sub">offer ${R(l.offer)}</div>`:''}</td>
+ <td><b>${R(amt(l))}</b></td><td><button data-i="${i}" data-f="del" style="padding:2px 9px">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="sub">No items yet.</td></tr>';
+ $('sm').textContent=S.lines.map(l=>`${l.qty} ${UN[l.unit]} ${nmI(l.id,ol)} - Rs.${amt(l)}`).join('\n')||'—';
+ const b=bill(),p=S.paid==null?b:S.paid;$('bd').textContent=R(b);$('pd').value=p;$('me').value=S.method;$('cr').checked=S.credit;if(document.activeElement!==$('nm'))$('nm').value=S.name;
+ $('ds').textContent=p<b?(S.credit?`Pay later: ${R(b-p)} goes to credit (udhaar); earning counted ${R(p)}`:`Discount given: ${R(b-p)} (bill stays ${R(b)}, earning counted ${R(p)})`):'';
+ $('ph').textContent=S.phase==='pay'?'Stage: Payment ⇄ back to items':'Stage: Choosing items ⇄ go to payment';
+ $('done').disabled=!S.lines.length;$('say').disabled=!S.lines.length;
+ const td=LED.tx.filter(t=>day(t.ts)===day(Date.now())),sum=(a,k)=>a.reduce((s,t)=>s+(t[k]||0),0);
+ $('stats').innerHTML=`<div class="stat">Today’s earnings<b>${R(sum(td,'paid'))}</b></div><div class="stat">Billed<b>${R(sum(td,'billed'))}</b></div><div class="stat">Bills<b>${td.length}</b></div><div class="stat">Credit due<b>${R(sum(LED.tx,'credit'))}</b></div>`;
+ const m={};td.forEach(t=>t.lines.forEach(l=>{const k=l.en+'|'+l.unit,o=m[k]||(m[k]={n:l.en,u:l.unit,q:0,a:0,ls:0});o.q+=l.qty;o.a+=l.amount;o.ls+=(l.list!=null?l.list:l.dbRate)*l.qty;}));
+ $('rp').innerHTML='<tr><th>Sold today</th><th>Qty</th><th>Avg ₹/unit</th><th>List ₹/unit</th></tr>'+(Object.values(m).map(o=>`<tr><td>${esc(o.n)}</td><td>${Math.round(o.q*100)/100} ${UN[o.u]}</td><td>${R(o.a/o.q)}</td><td>${R(o.ls/o.q)}</td></tr>`).join('')||'<tr><td colspan="4" class="sub">Nothing yet.</td></tr>');
+ const all=$('hv').value==='a',hl=all?LED.tx:td;
+ $('hs').innerHTML='<tr><th>'+(all?'Date':'Time')+'</th><th>Items</th><th>Billed</th><th>Paid</th><th></th><th></th></tr>'+hl.slice().reverse().map(t=>`<tr><td>${all?day(t.ts)+' ':''}${new Date(t.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${esc((t.name?t.name+': ':'')+t.lines.map(l=>l.qty+' '+UN[l.unit]+' '+l.en).join(', '))}</td><td>${R(t.billed)}</td><td>${R(t.paid)}</td><td>${t.credit?'credit '+R(t.credit):t.discount?'disc. '+R(t.discount):''}</td><td><button data-x="${t.id}" style="padding:2px 9px">🗑</button></td></tr>`).join('');
+
+ if(document.activeElement!==$('tr'))$('tr').value=S.raw.map(r=>(r.who?(r.who==='c'?'C: ':'O: '):'')+r.t).join('\n');
+ svD();}
+async function complete(){if(!S.lines.length){cancelCd();return;}cancelCd();S.lines=S.lines.filter((l,i,a)=>a.findIndex(x=>x.id===l.id)===i);const b=bill(),p=S.paid==null?b:S.paid,sh=Math.max(0,b-p);
+ LED.tx.push({id:Date.now(),ts:Date.now(),billed:b,paid:p,discount:S.credit?0:sh,credit:S.credit?sh:0,method:S.method,name:S.name,
+  lines:S.lines.map(l=>({en:nm(I[l.id][3]),hi:nm(I[l.id][4]),kn:nm(I[l.id][5]),qty:l.qty,unit:l.unit,rate:l.rate,dbRate:price(l.id),list:price(l.id)*(F(l.unit,B(l.id))||1),said:l.src!=='db',amount:amt(l)})),
+  turns:S.turns.map(t=>({who:t.who,text:t.c}))});
+ svL();S=blank();lastTxt='';undoneAt=-1;render();const ok=await push();if(!ok&&!FH)unsaved++;else if(!ok)unsaved++;else unsaved=0;bk();}
+
+/* ---------- wiring ---------- */
+const opts=LG.map(l=>`<option value="${l}">${LN[l]}</option>`).join('');$('cl').innerHTML=opts;$('ol').innerHTML=opts;$('cl').value=cl;$('ol').value=ol;
+$('cl').onchange=()=>{cl=$('cl').value;render();};$('ol').onchange=()=>{ol=$('ol').value;if(!on)rl=ol;render();};
+$('mic').onclick=()=>on?stopRec():startRec();
+$('ts').onclick=()=>{const v=$('tx').value;$('tx').value='';if(v.trim())addRaw(v,on?rl:ol,$('tw').value||null,false);};$('tx').onkeydown=e=>{if(e.key==='Enter')$('ts').click();};
+$('turns').onclick=e=>{const d=e.target.dataset;if(d.d!=null){S.raw.splice(S.turns[+d.d].li,1);analyse();return;}if(d.t!=null){const t=S.turns[+d.t];S.raw[t.li].who=t.who==='c'?'o':'c';analyse();}};
+$('an').onclick=()=>{readTr();analyse();};$('tr').onchange=()=>{readTr();analyse();};
+$('ph').onclick=()=>{S.phase=S.phase==='pay'?'items':'pay';S.phM=S.phase;render();};
+$('pd').onchange=()=>{S.paid=Math.max(0,+$('pd').value||0);S.paidM=S.paid;render();};
+$('me').onchange=()=>{S.method=$('me').value;svD();};$('cr').onchange=()=>{S.credit=$('cr').checked;render();};$('nm').oninput=()=>{S.name=$('nm').value;svD();};
+$('done').onclick=complete;$('cds').onclick=complete;$('cdu').onclick=()=>{undoneAt=S.raw.length;cancelCd();};$('clr').onclick=()=>ask($('clr'),()=>{cancelCd();S=blank();render();});$('cc').onclick=()=>ask($('cc'),()=>{S.lines.forEach(l=>{S.mo[l.id]={qty:l.qty,unit:l.unit,rate:l.rate};});S.raw=[];analyse();});
+$('say').onclick=()=>{if(!('speechSynthesis'in window))return;const w={en:['Total ',' rupees'],hi:['कुल ',' रुपये'],kn:['ಒಟ್ಟು ',' ರೂಪಾಯಿ']}[cl],u=new SpeechSynthesisUtterance(w[0]+(S.paid==null?bill():S.paid)+w[1]);u.lang=BCP[cl];speechSynthesis.cancel();speechSynthesis.speak(u);};
+$('bl').onchange=e=>{const i=+e.target.dataset.i,f=e.target.dataset.f,l=S.lines[i];if(!l)return;const m=S.mo[l.id]=S.mo[l.id]||{};
+ if(f==='qty'){l.qty=+e.target.value||0;m.qty=l.qty;}else if(f==='unit'){l.unit=e.target.value;m.unit=l.unit;}else if(f==='rate'){l.rate=+e.target.value||0;l.src='manual';m.rate=l.rate;}render();};
+$('bl').onclick=e=>{if(e.target.dataset.f==='del'){const l=S.lines[+e.target.dataset.i];S.mo[l.id]={del:1};S.lines.splice(+e.target.dataset.i,1);render();}};
+function renderPM(){$('pm').innerHTML='<tr><th></th><th>English</th><th>हिन्दी</th><th>ಕನ್ನಡ</th><th>₹ / unit</th></tr>'+I.map((x,i)=>x[6]?'':`<tr><td>${x[0]}</td><td>${esc(nm(x[3]))}</td><td>${esc(nm(x[4]))}</td><td>${esc(nm(x[5]))}</td><td><input type="number" data-p="${i}" value="${price(i)}"> /${UN[x[2]]}${i>=25?` <button data-rm="${i}" style="padding:1px 8px">✕</button>`:''}</td></tr>`).join('');}
+$('pm').onchange=e=>{const i=e.target.dataset.p;if(i!=null){LED.prices[i]=+e.target.value||I[i][1];svL();push();}};
+$('pm').onclick=e=>{const i=e.target.dataset.rm;if(i!=null)ask(e.target,()=>{I[+i][6]=1;svL();push();renderPM();});};
+const armed=new Map();
+function ask(b,fn){if(armed.has(b)){clearTimeout(armed.get(b).t);b.textContent=armed.get(b).l;armed.delete(b);fn();return;}
+ armed.set(b,{l:b.textContent,t:setTimeout(()=>{b.textContent=armed.get(b).l;armed.delete(b);},3500)});b.textContent='Tap again to confirm';}
+function delTx(ids){const set=new Set(ids);ids.forEach(i=>LED.deleted.push(i));LED.tx=LED.tx.filter(t=>!set.has(t.id));svL();push();render();}
+$('hv').onchange=render;$('hs').onclick=e=>{const id=e.target.dataset.x;if(id)ask(e.target,()=>delTx([+id]));};
+$('dt').onclick=()=>ask($('dt'),()=>delTx(LED.tx.filter(t=>day(t.ts)===day(Date.now())).map(t=>t.id)));
+$('da').onclick=()=>ask($('da'),()=>delTx(LED.tx.map(t=>t.id)));
+/* voice / typed item entry */
+const STRIP=/\b(add|new|item|price|rate|per|each|rupees?|rs|for|at|is|of|a)\b|जोड़ो|जोड़ें|नया|आइटम|रुपये|रुपए|प्रति|हर|कीमत|भाव|ಸೇರಿಸಿ|ಹೊಸ|ಐಟಂ|ರೂಪಾಯಿ|ರೂ|ಬೆಲೆ|ದರ|ಗೆ/gi;
+let pend=null;
+$('al').innerHTML=LG.map(l=>`<option value="${l}">${LN[l]}</option>`).join('');$('al').value=ol;
+$('vu').innerHTML=Object.keys(UN).map(u=>`<option value="${u}">${UN[u]}</option>`).join('');
+function showPend(){$('vr').hidden=!pend;if(!pend){$('vh').textContent='';return;}$('vn').value=pend.name;$('vn').disabled=pend.id!=null;$('vp').value=pend.price||'';$('vu').value=pend.unit;
+ $('vh').textContent=pend.id!=null?'Existing item – its list price will be updated.':'New item – check the name and price, then save.';}
+function addParse(text){text=text.trim();if(!text)return;const T=tok(text,$('al').value);let t=text;
+ [...T.nums,...T.units,...T.items].sort((a,b)=>b.p-a.p).forEach(x=>{t=t.slice(0,x.p)+' '.repeat(x.l)+t.slice(x.p+x.l);});
+ let name=t.replace(STRIP,' ').replace(/[.,?!।]/g,' ').replace(/\s+/g,' ').trim();if(/^[a-z]/.test(name))name=name[0].toUpperCase()+name.slice(1);
+ const pn=T.nums.filter(n=>!n.ua).pop()||T.nums[T.nums.length-1],id=T.items.length?T.items[0].key:null;
+ pend={id,name:id!=null?nm(I[id][3]):name,price:pn?pn.v:0,unit:T.units.length?T.units[0].key:(id!=null?B(id):'kg')};showPend();}
+$('vs').onclick=()=>{addParse($('vt').value);$('vt').value='';};$('vt').onkeydown=e=>{if(e.key==='Enter')$('vs').click();};
+$('vno').onclick=()=>{pend=null;showPend();};
+$('vok').onclick=()=>{if(!pend)return;const p=+$('vp').value,u=$('vu').value,n=$('vn').value.trim();if(!p||(!n&&pend.id==null))return;
+ if(pend.id!=null)LED.prices[pend.id]=Math.round(p/(F(u,B(pend.id))||1)*100)/100;else{const ex=tok(n,$('al').value).items;if(ex.length)LED.prices[ex[0].key]=Math.round(p/(F(u,B(ex[0].key))||1)*100)/100;else{const r=['🛒',p,u,n,n,n];LED.custom.push(r);I.push(r);}}
+ svL();push();pend=null;showPend();renderPM();render();};
+$('vm').onclick=()=>{if(!SR){$('vh').textContent='Speech recognition isn’t available here – please type instead.';return;}const was=on;if(on)stopRec('Paused for item entry…');
+ const r=new SR();r.lang=BCP[$('al').value];r.interimResults=false;$('vm').classList.add('on');$('vh').textContent='Listening…';
+ r.onresult=e=>addParse(e.results[0][0].transcript);r.onerror=()=>{$('vh').textContent='Could not hear that – try again or type.';};
+ r.onend=()=>{$('vm').classList.remove('on');if(was)startRec();};try{r.start();}catch(e){}};
+$('lk').onclick=link;
+$('sv').onclick=async()=>{if(await save('bazaar-bridge-ledger-'+day(Date.now())+'.txt',ftxt(),'text/plain')){unsaved=0;bk();}};
+$('ec').onclick=()=>save('shop-ledger-'+day(Date.now())+'.csv','id,date,time,customer,items,billed,paid,discount,credit,method\n'+LED.tx.map(t=>[t.id,day(t.ts),new Date(t.ts).toLocaleTimeString(),'"'+(t.name||'')+'"','"'+t.lines.map(l=>l.qty+' '+UN[l.unit]+' '+l.en+' @'+Math.round(l.rate*100)/100).join('; ')+'"',t.billed,t.paid,t.discount||0,t.credit||0,t.method||''].join(',')).join('\n'),'text/csv');
+$('im').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(s=>{try{const i=s.indexOf('{');mergeLed(JSON.parse(s.slice(i)));render();}catch(x){}});};
+const SPLIT=/[,;.।]+|\band\b|और|ಮತ್ತು|ಹಾಗೂ/i;
+function manualApply(text){const out=[];
+ text.split(SPLIT).map(x=>x&&x.trim()).filter(Boolean).forEach(c=>{
+  const T=tok(c,ol),qn=T.nums.filter(n=>n.ua),bare=T.nums.filter(n=>!n.ua),fr=FOR.test(c);let id=T.items.length?T.items[0].key:null,q=null,u=null,pr=null;
+  if(qn.length){q=qn[0].v;u=qn[0].ua.key;pr=bare[bare.length-1];}else if(bare.length>=2){q=bare[0].v;pr=bare[bare.length-1];}else if(bare.length===1)pr=bare[0];
+  if(!u&&T.units.length)u=T.units[0].key;
+  if(id==null){let t=c;[...T.nums,...T.units].sort((a,b)=>b.p-a.p).forEach(x=>{t=t.slice(0,x.p)+' '.repeat(x.l)+t.slice(x.p+x.l);});
+   const n=t.replace(STRIP,' ').replace(/\s+/g,' ').trim();
+   if(n.length>1&&pr){const nn=/^[a-z]/.test(n)?n[0].toUpperCase()+n.slice(1):n;const r=['🛒',pr.v,u||'kg',nn,nn,nn];LED.custom.push(r);I.push(r);id=I.length-1;svL();renderPM();out.push('new item “'+nn+'” added to the database');}
+   else{out.push('could not place “'+c+'”');return;}}
+  const had=S.lines.some(l=>l.id===id),l=ln(id),m={};
+  if(q!=null){l.qty=q;m.qty=q;}if(u){l.unit=u;m.unit=u;}
+  if(pr){const r=(q!=null&&fr&&qn.length)?rb(l,pr.v/q,u):rb(l,pr.v,pr.ub?pr.ub.key:u);l.rate=r;l.src='manual';l.offer=null;m.rate=r;}
+  S.mo[id]=m;out.push((had?'updated ':'added ')+nmI(id,ol)+(q!=null?' '+q+' '+UN[l.unit]:'')+(pr?' @ '+R(l.rate)+'/'+UN[B(id)]:''));});
+ $('mm').textContent=out.length?'✓ '+out.join(' · '):'Nothing understood – please repeat.';render();}
+let mrec=null,mbuf='',mit='',mt=null,mon=false,mwas=false;
+function finishManual(){clearTimeout(mt);if(!mon)return;mon=false;try{mrec.onend=null;mrec.stop();}catch(e){}$('mb').textContent='🎤 Manual voice billing';$('mb').classList.remove('on');
+ const t=(mbuf+' '+mit).trim();mbuf='';mit='';if(t)manualApply(t);else $('mm').textContent='Nothing heard – try again or type.';if(mwas)startRec();}
+$('mb').onclick=()=>{if(mon){finishManual();return;}if(!SR){$('mm').textContent='Speech recognition isn’t available here – please type instead.';return;}
+ mwas=on;if(on)stopRec('Paused for manual billing…');mon=true;mbuf='';mit='';$('mb').textContent='⏹ Done speaking';$('mb').classList.add('on');$('mm').textContent='Listening… say the items, then pause.';
+ mrec=new SR();mrec.lang=BCP[ol];mrec.continuous=true;mrec.interimResults=true;
+ mrec.onresult=e=>{mit='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)mbuf+=' '+r[0].transcript;else mit+=r[0].transcript;}$('mm').textContent='Heard: '+(mbuf+' '+mit).trim();clearTimeout(mt);mt=setTimeout(finishManual,2800);};
+ mrec.onerror=()=>{};mrec.onend=()=>{if(mon)try{mrec.start();}catch(e){}};try{mrec.start();}catch(e){}mt=setTimeout(finishManual,10000);};
+$('ma').onclick=()=>{const v=$('mt').value;$('mt').value='';if(v.trim())manualApply(v);};$('mt').onkeydown=e=>{if(e.key==='Enter')$('ma').click();};
+renderPM();bk();undoneAt=S.raw.length;S.raw.length?analyse():render();
+</script></body></html>
