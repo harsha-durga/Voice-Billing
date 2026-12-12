@@ -3,8 +3,6 @@
 <title>Simple – Voice Based Business Assistant</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f9a55">
-<link rel="manifest" href="./manifest.json">
-
 <style>
 :root,[data-theme=fresh]{--bg:#f1f7ef;--card:#fff;--fg:#14301f;--mu:#5d7366;--bd:#d6e4d3;--ac:#1f9a55;--onac:#fff;--ac2:#ff9f1c;--g1:#168a4a;--g2:#7cc94a;--sh:0 2px 10px rgba(20,60,30,.10)}
 [data-theme=indigo]{--bg:#fff6e8;--card:#fff;--fg:#1d1a4a;--mu:#6a668f;--bd:#ecdfc6;--ac:#2d2f86;--onac:#fff;--ac2:#f28c28;--g1:#2d2f86;--g2:#7b5ce0;--sh:0 2px 10px rgba(45,47,134,.12)}
@@ -15,7 +13,13 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI","Noto Sans Kannada",sans-serif}
 [hidden]{display:none!important}
-#app{height:100vh;height:100dvh;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#app{max-width:780px;margin:0 auto;padding:0 10px calc(84px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -10px;padding:6px 10px 4px;display:flex;flex-direction:column;gap:6px}
+#totbar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:var(--bg);pointer-events:none}
+#totbar>div{pointer-events:auto;max-width:780px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 -2px 14px rgba(0,0,0,.18)}
+#totbar span{font-weight:700;font-size:15px;opacity:.95}#totbar b{font-size:28px;font-weight:800;letter-spacing:.3px}
+#bill tr{scroll-margin-top:var(--topH,210px);scroll-margin-bottom:var(--botH,80px)}
+.pnd{scroll-margin-top:var(--topH,210px)}
 .hd{background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;border-radius:16px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:var(--sh)}
 .brand{font-size:26px;font-weight:800;letter-spacing:.5px;line-height:1}
 .tag{font-size:12px;opacity:.95;margin-top:2px}
@@ -31,7 +35,12 @@ input,select{min-width:0}button{cursor:pointer}button:active{transform:scale(.97
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;box-shadow:var(--sh);margin-bottom:8px}
 .row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>input{flex:1}.wrap{flex-wrap:wrap}
 .sm{font-size:12px;color:var(--mu)}.warn{color:#d9480f;font-weight:600}
-#panel{padding:8px 10px;margin:0}
+#panel{padding:6px 8px;margin:0}
+.hd{padding:5px 10px!important;border-radius:14px!important}.brand{font-size:20px!important}.tag{font-size:10.5px!important;white-space:nowrap}.hr select{padding:3px 4px!important;font-size:11.5px!important;max-width:128px}.hr{flex-direction:column;align-items:flex-end;gap:3px!important}#net{display:none}
+.tabs{gap:4px}.tabs button{padding:6px 1px!important;font-size:12.5px!important;white-space:nowrap;border-radius:10px!important}
+#sund{padding:4px 8px!important;gap:8px!important}.face{font-size:28px!important}.pbtn{width:132px!important;gap:4px!important}.pbtn .vb{padding:7px 4px!important;font-size:13px!important}.pbtn .ib{padding:4px 6px!important;font-size:12px}
+#bill button{padding:3px 9px;border-radius:8px}#bill td{padding:4px 2px}
+.card{margin-bottom:6px}
 .prow{display:flex;gap:8px;align-items:center}
 #sund{flex:1;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--bd);background:var(--card);transition:background .25s,border-color .25s;min-width:0}
 .face{font-size:34px;line-height:1}.stx{min-width:0}.stx b{font-size:16px}#sst{font-size:13px;color:var(--mu)}
@@ -44,16 +53,13 @@ input,select{min-width:0}button{cursor:pointer}button:active{transform:scale(.97
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .pbtn{display:flex;flex-direction:column;gap:6px;width:150px}
 .pbtn .vb{padding:10px 6px;font-size:14px}.ib{padding:6px 10px}
-.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;padding:6px;font-size:13px;border-radius:999px}.seg button.on{background:var(--ac2);border-color:var(--ac2);color:#222;font-weight:700}
-.heard{font-size:13px;min-height:18px;margin-top:4px}#dbg{font-size:11px;color:var(--mu)}
+.heard{font-size:12px;min-height:16px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dbg{font-size:11px;color:var(--mu)}
 details>summary{cursor:pointer;color:var(--mu);font-size:13px;padding:2px 0}
-.view{flex:1;min-height:0;display:flex;flex-direction:column}
-.scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .dock{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 10px;box-shadow:var(--sh);margin-top:6px}
 #tot{white-space:pre-line;font-size:14px;text-align:right;font-weight:600}#tot .pay{font-size:22px;font-weight:800;color:var(--ac)}
 .dock .row button{flex:1}
 table{width:100%;border-collapse:collapse}td{padding:6px 3px;border-bottom:1px solid var(--bd);vertical-align:middle}td.r{text-align:right}
-tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--card)}
+tr.hdr td{font-size:11px;color:var(--mu)}
 .chip{margin:4px 4px 0 0;padding:6px 10px;border-radius:999px}
 .irow{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--bd)}
 .irow .ir{display:flex;gap:4px;align-items:center;white-space:nowrap}.rin{width:84px;padding:6px}
@@ -62,9 +68,10 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
 .kpi small{display:block;opacity:.9;font-size:11px}.kpi b{font-size:19px}.kpi.alt{background:linear-gradient(135deg,var(--ac2),#ff6b6b)}
 .guide h3{margin:12px 0 4px}.guide p,.guide li{margin:3px 0}.guide code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:13px;display:inline-block}
 .guide details{border:1px solid var(--bd);border-radius:12px;padding:6px 10px;margin:6px 0;background:var(--card)}.guide summary{font-weight:700;color:var(--fg);font-size:15px}
-@media print{body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%;box-shadow:none}#app,.view,.scroll{display:block!important;height:auto!important;overflow:visible!important}}
+@media print{body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%;box-shadow:none}#top,#totbar,#typed{display:none!important}#app{padding:0}}
 </style></head><body>
 <div id="app">
+<div class="top" id="top">
 <header class="hd"><div><div class="brand">Simple</div><div class="tag">Voice Based Business Assistant</div></div>
 <div class="hr"><span id="net"></span><select id="lang" title="Language"><option value="mix">ಕನ್ನಡ + English</option><option value="kn">ಕನ್ನಡ</option><option value="en">English</option></select>
 <select id="theme" title="Colours"><option value="fresh">🌿 Fresh Market</option><option value="indigo">🪔 Saffron &amp; Indigo</option><option value="teal">🌙 Midnight Teal</option><option value="berry">🍇 Berry &amp; Mango</option><option value="sunrise">🌅 Sunrise</option></select></div></header>
@@ -72,21 +79,16 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
 <div id="panel" class="card">
  <div class="prow"><div id="sund"><span class="face">👧</span><div class="stx"><b>ಸುಂದ್ರಿ · Sundri</b><div id="sst"></div></div></div>
   <div class="pbtn"><button id="smic" class="vb"></button><button id="mute" class="ib" title="Voice replies on / off">🔊 Voice on</button></div></div>
- <div class="seg" id="modeSeg"><button class="on" data-a="mode" data-m="sundri">👧 Sundri</button><button data-a="mode" data-m="conv">💬 Conversation</button></div>
- <div id="cbox" hidden><button id="mic" class="vb"></button><div id="live" class="sm"></div></div>
- <div id="sheard" class="heard"></div><div id="dbg"></div><div id="msg" class="sm"></div>
- <details id="typed"><summary>⌨ Type or pick a command</summary>
-  <div class="row"><input id="cmd" placeholder="Type a command…" autocomplete="off"><button id="cgo" class="pri">Go</button></div>
-  <select id="cmds" style="width:100%"></select></details>
-</div>
-<main style="flex:1;min-height:0;display:flex;flex-direction:column">
+ <div id="sheard" class="heard"></div>
+</div></div>
+<main>
 <section id="v-bill" class="view">
- <div class="scroll"><div id="pend"></div><table id="bill"></table><div id="notes" class="sm" style="white-space:pre-line;margin-top:6px"></div></div>
+ <div id="pend"></div><table id="bill"></table><div id="notes" class="sm" style="white-space:pre-line;margin-top:6px"></div>
  <div class="dock"><div id="tot"></div>
   <div class="row"><input id="cust" placeholder="Customer name (for credit)"><input id="paidamt" type="number" inputmode="decimal" placeholder="Paid ₹" style="max-width:100px;flex:none"></div>
   <div class="row"><button id="paid" class="pri">✔ Save &amp; New</button><button id="cred">📒 Credit</button><button id="undo">↩ Undo</button><button id="clr">Clear</button></div></div>
 </section>
-<section id="v-items" class="view scroll" hidden>
+<section id="v-items" class="view" hidden>
  <div class="card"><b>Rates · ದರ ಪಟ್ಟಿ</b><div class="sm">Say “ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎಷ್ಟಮ್ಮ” to hear a rate, then “ಕೆಜಿ 40” to change it.</div>
   <div class="row wrap"><button id="rvw" class="pri">🔊 Read all rates</button></div></div>
  <div class="card" id="ilist"></div>
@@ -95,7 +97,7 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
   <div class="row"><input id="in-al" placeholder="Other names, comma separated"></div>
   <div class="row"><select id="in-un"><option value="kg">per kg</option><option value="pc">per piece</option></select><input id="in-pr" type="number" inputmode="decimal" placeholder="Price ₹"><button id="isave" class="pri">Save</button></div></div>
 </section>
-<section id="v-rec" class="view scroll" hidden>
+<section id="v-rec" class="view" hidden>
  <div class="card"><div class="row wrap"><select id="fm"><option value="day">Day</option><option value="month">Month</option><option value="range">From – To</option></select>
   <input type="date" id="fd"><input type="month" id="fmo" hidden><input type="date" id="f1" hidden><input type="date" id="f2" hidden></div>
   <div class="row wrap"><button id="rspeak" class="pri">🔊 Tell me</button><button id="rprint">🖨 Print / PDF</button><button id="rcsv">⬇ CSV</button></div></div>
@@ -108,7 +110,7 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
  <div class="card"><b>Data safety</b><div class="sm">Keep a backup copy once a week.</div>
   <div class="row wrap"><button id="exp">⬇ Backup (JSON)</button><button id="impb">⬆ Restore backup</button><input id="imp" type="file" accept=".json,application/json" hidden></div></div>
 </section>
-<section id="v-guide" class="view scroll guide" hidden>
+<section id="v-guide" class="view guide" hidden>
 <div class="card"><b style="font-size:17px">Simple · Voice Based Business Assistant</b>
 <p>Simple is a vegetable-shop billing and records assistant you control by voice. Your assistant is <b>Sundri · ಸುಂದ್ರಿ</b>. Speak in Kannada, English, or both together. Tap <b>Start</b> once and keep the screen on; after that everything can be done hands-free.</p>
 <p class="sm">ಸಿಂಪಲ್ ಒಂದು ಧ್ವನಿ ಆಧಾರಿತ ವ್ಯಾಪಾರ ಸಹಾಯಕ. ಒಮ್ಮೆ Start ಒತ್ತಿ, ನಂತರ “ಸುಂದ್ರಿ” ಎಂದು ಕರೆದು ಮಾತನಾಡಿ.</p></div>
@@ -117,7 +119,7 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
 <ul><li>Tap <b>Start Sundri</b>. Then say <code>ಸುಂದ್ರಿ</code> / <code>Sundri</code> (ಸುಂದರಿ, sundri, sundry all work). She answers <b>“ಹೇಳಿ ಅಣ್ಣಾ” / “Yes bro”</b>.</li>
 <li>After she is called she keeps listening. Say <code>ಸುಂದ್ರಿ ವಿಶ್ರಾಂತಿ</code> / <code>Sundri rest</code> to put her to sleep. She also sleeps after 10 minutes with no command.</li>
 <li><b>Colours:</b> grey = sleeping · green = listening · blue = done · amber = waiting for your yes/no · <b style="color:#c62828">red + shake = not understood</b> (she says “ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ”).</li>
-<li>When the shop is noisy, only sentences with her name, or valid commands, are acted on. Ordinary chatter is ignored.</li>
+<li>Once she is awake she keeps listening to every sentence – you do not have to say her name each time. Ordinary chatter that is not a command is ignored silently. If you call her by name and she cannot follow, she says “ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ”.</li>
 <li>The 🔊 button switches her spoken replies on or off. Colours and the text on screen always work.</li></ul></details>
 
 <details><summary>2 · Billing by voice · ಬಿಲ್ಲಿಂಗ್</summary>
@@ -150,25 +152,33 @@ tr.hdr td{font-size:11px;color:var(--mu);position:sticky;top:0;background:var(--
 <li><b>Earnings</b> = the amount actually paid (after discounts and bargaining). <b>Credit</b> = part of that still to be collected. Both are shown separately.</li>
 <li><b>Reports:</b> choose <b>Day</b>, <b>Month</b> or <b>From – To</b> with the calendar. You get totals, an item-wise table and the bill list; use <b>Print / PDF</b> or <b>CSV</b>.</li></ul></details>
 
-<details><summary>6 · Conversation mode · ಸಂಭಾಷಣೆ</summary>
-<ul><li>In Billing, switch to <b>💬 Conversation</b> and tap Start. Simple listens to the whole talk between you and the customer while it happens.</li>
-<li>After <b>20 seconds</b> of silence (or when you tap Stop) it re-reads the whole conversation, corrects repeats and changed quantities, and builds the bill.</li>
-<li>It understands rates said in the talk (“ಈರುಳ್ಳಿ ಕೆಜಿಗೆ 30”), bargaining (“ಜಾಸ್ತಿ ಆಯ್ತು”) and the final agreed amount (“ಸರಿ 100 ರೂಪಾಯಿ”). Example: 5 kg at ₹30 = ₹150, agreed ₹100 → Billed ₹150, Paid ₹100.</li>
-<li>Prices said in the conversation are for that bill only.</li></ul></details>
+<details><summary>6 · Words that mean the same · ಒಂದೇ ಅರ್ಥದ ಪದಗಳು</summary>
+<ul><li><b>Calling her:</b> <code>ಸುಂದ್ರಿ</code> · <code>hi / hai / hey / hello Sundri</code> · <code>ಹಾಯ್ / ಹಲೋ / ಹೇ / ನಮಸ್ಕಾರ ಸುಂದ್ರಿ</code> – she answers “ಹೇಳಿ ಅಣ್ಣಾ”.</li>
+<li><b>Yes:</b> ಹೌದು · ಆಯ್ತು · ಆಯಿತು · ಸರಿ · ಸರಿಯಾಗಿದೆ · ಆಗಲಿ · ಇರಲಿ · ಹೂಂ · ಹಾ · ಓಕೆ · yes · yeah · ok · okay · correct · right · sure · done.</li>
+<li><b>No:</b> ಬೇಡ · ಅಲ್ಲ · ಇಲ್ಲ · ತಪ್ಪು · ಬಿಡು · ಕ್ಯಾನ್ಸಲ್ · no · nope · cancel · wrong.</li>
+<li><b>Total:</b> ಒಟ್ಟು · ಟೋಟಲ್ · ಬಿಲ್ · ಲೆಕ್ಕ · ಮೊತ್ತ · ಎಷ್ಟಾಯ್ತು · ಎಷ್ಟು ಕೊಡಬೇಕು · ಎಷ್ಟಾಗುತ್ತೆ · ಹೇಳು / ಹೇಳಮ್ಮ · total · bill · amount · how much · what is the total · how much do I pay.</li>
+<li><b>Next customer:</b> ಹೊಸದು · ನೆಕ್ಸ್ಟ್ · ಹೊಸ ಬಿಲ್ · ಮುಂದೆ · next · new bill.</li>
+<li><b>Who owes money:</b> <code>ಯಾರ್ಯಾರಿಗೆ ಸಾಲ ಇದೆ</code> · <code>ಸಾಲದ ಪಟ್ಟಿ</code> · <code>ಬಾಕಿ ಯಾರಿಗೆ</code> · <code>ಉದ್ರಿ ಲಿಸ್ಟ್</code> · <code>who owes money</code> · <code>credit list</code> · <code>show creditors</code>. She reads the names with the amounts and also writes them on screen. For one person: <code>ರಮೇಶ್ ಎಷ್ಟು ಬಾಕಿ</code>.</li></ul></details>
 
 <details><summary>7 · If something goes wrong · ತೊಂದರೆ ಆದರೆ</summary>
 <ul><li><b>Red flash:</b> she did not understand. Say it again, a little slower, and start with “ಸುಂದ್ರಿ”.</li>
 <li><b>Wrong quantity or price:</b> tap ✎ next to the line, or say the correct line again (<code>ಈರುಳ್ಳಿ ಮೂರು ಕೆಜಿ</code>). <code>ತೆಗಿ</code> undoes the last step.</li>
-<li><b>Command list:</b> open “⌨ Type or pick a command” in the top panel. It lists every command in Kannada and English; pick one and press Go to test it. The line below the panel shows what she heard and how she understood it.</li>
+<li><b>Command list:</b> scroll to the bottom of the page and open “⌨ Type or pick a command”. It lists every command in Kannada and English; pick one and press Go to test it. The line below the panel shows what she heard and how she understood it.</li>
 <li><b>Mic stops or is blocked:</b> allow the microphone in the browser, use Chrome, keep the screen on, and keep internet on for voice. Typing always works.</li>
 <li><b>Your data</b> is saved on this device after every action. Use <b>Records → Backup</b> weekly and <b>Restore</b> to move to another phone.</li></ul></details>
 
 <details><summary>8 · Colours · ಬಣ್ಣಗಳು</summary><p>Use the colour menu at the top to switch between Fresh Market, Saffron &amp; Indigo, Midnight Teal (dark), Berry &amp; Mango and Sunrise.</p></details>
-<p class="sm" style="text-align:center">Simple v1.0</p>
-<div class="card"><button id="stest">Run self-test</button><pre id="stout" class="sm" style="white-space:pre-wrap"></pre></div></div>
+<p class="sm" style="text-align:center">Simple Fv1</p>
+<div class="card"><b>Self-test · ಸ್ವಯಂ ಪರೀಕ್ಷೆ</b><div class="sm">Tests every feature (calling, yes/no, billing, prices, total, next, credit, creditors, database, records, navigation, tabs, layout). It never touches your saved data.</div><button id="stest" class="pri">▶ Test all features</button><div id="ssum" style="font-weight:700;margin:6px 0"></div><pre id="stout" class="sm" style="white-space:pre-wrap"></pre></div></div>
 
 </section>
-</main></div>
+</main>
+<div id="msg" class="sm" style="margin:6px 2px"></div><div id="dbg" class="sm" style="margin:0 2px"></div>
+<details id="typed" class="card"><summary>⌨ Type or pick a command</summary>
+  <div class="row"><input id="cmd" placeholder="Type a command…" autocomplete="off"><button id="cgo" class="pri">Go</button></div>
+  <select id="cmds" style="width:100%"></select></details>
+</div>
+<div id="totbar"><div><span>Total · ಒಟ್ಟು</span><b id="totv">₹0</b></div></div>
 <script>
 "use strict";
 /* ===== M1 Storage: prefixed, failure-safe persistence · one-time migration from earlier versions · data sanitisers ===== */
@@ -376,27 +386,6 @@ function commit(){const a=analyse(S.conv);snap();S.bill=S.bill.filter(l=>l.src!=
  S.log.unshift({t:new Date().toISOString(),lang:CFG.lang,alts:[S.conv.join(' / ')],added:a.lines.map(x=>x.it.en)});S.log.length=Math.min(S.log.length,50);
  say(a.lines.length?'Conversation analysed: '+a.lines.length+' item(s).':'No item recognised. Try again or type.',!a.lines.length);save();render()}
 
-/* ===== M12b Continuous conversation capture: live parallel analysis, 4 s silence ends it, whole transcript re-analysed ===== */
-function ConvVoice(btn){let rec=null,on=false,tm,idle,base=[],inst=[],live='',lang='kn-IN',sw=false,rs=0,got=false;
- const ui=()=>{btn.textContent=on?'⏹ Stop conversation':'🎤 Start conversation';btn.classList.toggle('on',on)};
- const stopRec=()=>{try{rec&&rec.stop()}catch(e){}},bump=ms=>{clearTimeout(tm);tm=setTimeout(end,ms)};
- function show(){const a=analyse(S.conv.concat(base.concat(inst).map(x=>x[0]),live?[live]:[]));
-  $('#live').textContent='Live: '+(a.lines.map(x=>x.it.en+' '+fq(x.k,x.q)+(x.price?' @₹'+x.price/100:'')).join(' · ')||'listening…')+(a.bargain?' · bargaining':'')}
- function end(){if(!on)return;on=false;clearTimeout(tm);clearTimeout(idle);stopRec();ui();
-  const f=base.concat(inst);if(live)f.push([live]);base=[];inst=[];live='';$('#live').textContent='';
-  f.forEach(alts=>{let b=alts[0],bs=-1;const per={};for(const x of alts){const a=analyse([x]);if(a.score>bs){bs=a.score;b=x}a.lines.forEach(l=>{if(l.ranked[0].score>=.8&&!l.f.some(y=>y.startsWith('Quantity not')))(per[l.it.id]=per[l.it.id]||new Set()).add(l.k+l.q)})}
-  Object.entries(per).forEach(([id,st])=>{if(st.size>1)S.qalt[id]=[...new Set([...(S.qalt[id]||[]),...st])]});S.conv.push(b)});
-  if(f.length)commit();else say('Nothing heard.',1)}
- const idleF=()=>{if(got)return;if(CFG.lang==='mix'&&lang==='kn-IN'&&!sw){sw=true;lang='en-IN';stopRec();idle=setTimeout(idleF,20000)}else end()};
- function go(){try{rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;if('processLocally' in rec)rec.processLocally=!navigator.onLine;
-  rec.onresult=e=>{got=true;clearTimeout(idle);inst=[];live='';let fo=true;for(let k=0;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)inst.push(Array.from(r).map(a=>a.transcript));else{live=r[0].transcript;fo=false}}show();bump(fo?19000:20000)};
-  rec.onspeechstart=()=>bump(20000);
-  rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;say(ERR[e.error]||'Mic error: '+e.error,1);end()};
-  rec.onend=()=>{if(!on)return;base=base.concat(inst);inst=[];if(live){base.push([live]);live=''}if(++rs>40){end();return}setTimeout(()=>{if(on)go()},150)};
-  rec.start()}catch(e){say('Could not start microphone.',1);on=false;ui()}}
- btn.onclick=()=>{if(!SR){say('Speech input not supported – use Chrome, or type.',1);return}
-  if(on){end();return}if(cur&&cur!==end)cur();cur=end;const md=CFG.lang;lang=md==='en'?'en-IN':'kn-IN';sw=false;got=false;rs=0;base=[];inst=[];live='';on=true;ui();idle=setTimeout(idleF,20000);go()};ui()}
-
 /* ===== M13 Ledger (dues): accent-tolerant name match, voice grammar, auto-clear on zero ===== */
 const kk=n=>skel(translit(norm(n))).replace(/ /g,'');
 function ledgerParse(text){const tk=toks(text);let v=0,type='due',nm=[],i=0;
@@ -421,8 +410,9 @@ function mkLex(list){const ex=new Set(),px=[];for(const w of list){const st=w.en
 const inL=(l,L)=>L.ex.has(l)||L.px.some(p=>l.startsWith(p))||(l.length>=5&&L.fz.some(w=>Math.abs(w.length-l.length)<=1&&sim(skel(l),skel(w))>=.9));
 const LX={};
 const LDEF={
- yes:['yes','yeah','yep','ok','okay','correct','right','sure','confirm','confirmed','houdu','haudu','hudu','sari','sariyagide','ayitu','aytu','ayithu','irali*','keep','same','ಹೌದು','ಹೌದಾ','ಸರಿ','ಸರಿಯಾಗಿದೆ','ಆಯ್ತು','ಆಯಿತು','ಇರಲಿ*','ಹೂಂ','ಓಕೆ','ಒಕೆ','ಯೆಸ್','ಯಸ್'],
- no:['no','nope','nah','wrong','alla','illa','beda','tappu','nahi','vendam','ಅಲ್ಲ','ಇಲ್ಲ','ಬೇಡ','ತಪ್ಪು','ನೋ'],
+ yes:['yes','yeah','yea','yep','yup','yas','ya','ok','okay','okey','correct','right','sure','confirm*','confirmed','agreed','fine','done','alright','houdu','haudu','hudu','howdu','houdaa','hoon','hun','haa','haan','han','hmm','sari','sariyagide','sariyaada*','sariyappa','sariyamma','ayitu','aytu','ayithu','aitu','aagali*','agali*','aaytu','irali*','keep','same','oppige*','oppi*','khandita*','nijavaagi*','ಹೌದು*','ಹೌದಾ','ಹೌದಪ್ಪ','ಹೌದಮ್ಮ','ಹೌದ್ರಿ','ಹೌದೆ','ಹೌದ್ರೀ','ಸರಿ*','ಸರಿಯಾಗಿದೆ','ಸರಿಯಪ್ಪ','ಸರಿಯಮ್ಮ','ಸರಿಯಾದ*','ಆಯ್ತು*','ಆಯಿತು*','ಆಗಲಿ*','ಆಗ್ಲಿ*','ಇರಲಿ*','ಹೂಂ','ಹ್ಞೂ','ಹ್ಞೂಂ','ಹಾಂ','ಹಾ','ಓಕೆ*','ಒಕೆ*','ಓಕೆಯ್','ಯೆಸ್','ಯಸ್','ಯಾ','ಯೆಪ್','ಕರೆಕ್ಟ್*','ಕರೆಕ್ಟು','ರೈಟ್','ಷೂರ್','ಕನ್ಫರ್ಮ್*','ಖಂಡಿತ*','ಒಪ್ಪಿಗೆ*','ನಿಜ','ನಿಜವಾಗಿ*','ಸರಿಹೋಯ್ತು*','ಸರಿಹೋಯಿತು*','ಫೈನ್','ಡನ್'],
+ yesx:['ok','okay','sari','ayitu','aaytu'],
+ no:['no','nope','nah','nay','wrong','cancel*','dont','stop','alla*','illa*','illaa*','beda*','bedaa*','tappu*','tappaagide*','nahi*','nahin','vendam','vendaam','bitubidu','bidu','bidi','ಅಲ್ಲ*','ಅಲ್ಲಾ','ಇಲ್ಲ*','ಇಲ್ಲಾ','ಬೇಡ*','ಬೇಡವೇ*','ತಪ್ಪು*','ತಪ್ಪಾಗಿದೆ*','ನೋ','ನೋಪ್','ನಾ','ನಹಿ*','ನಹೀಂ','ಕ್ಯಾನ್ಸಲ್*','ರದ್ದು*','ಬಿಡು','ಬಿಡಿ','ಬಿಟ್ಟುಬಿಡು*','ವ್ರಾಂಗ್','ಛೀ'],
  next:['next*','nekst*','nexst*','nekt*','new','hosadu*','hosa','munde','mundina*','ಹೊಸದು*','ಹೊಸ','ನೆಕ್ಸ್ಟ್*','ನೆಕ್ಸ್ಟ*','ನೆಕ್ಟ್*','ಮುಂದೆ','ಮುಂದಿನ*','ನ್ಯೂ'],
  txn:['transaction*','bill','billu','billa','ಬಿಲ್','ಬಿಲ್ಲು','ಬಿಲ್ಲ','ಟ್ರಾನ್ಸಾಕ್ಷನ್*','ಟ್ರಾನ್ಸಾಕ್ಷನ್'],
  undo:['undo','tegi','tege','tegiri','tegiyiri*','revert','back','hinde','ತೆಗಿ','ತೆಗೆ','ತೆಗೆಯಿರಿ','ಹಿಂದೆ','ಅನ್ಡೂ','ಅಂಡೂ'],
@@ -430,7 +420,7 @@ const LDEF={
  stop:['stop','nillisu*','nilsu*','saaku','ನಿಲ್ಲಿಸು*','ನಿಲ್ಸು*','ಸ್ಟಾಪ್','ಸಾಕು'],
  help:['help','sahaya*','ಸಹಾಯ*','ಹೆಲ್ಪ್'],
  repeat:['repeat*','punah*','ರಿಪೀಟ್*'],
- howmuch:['esht*','yesht*','kitna','kitne','ಎಷ್ಟ*','ಯೆಷ್ಟ*'],
+ howmuch:['esht*','yesht*','kitna','kitne','much','many','kitana*','ಎಷ್ಟ*','ಯೆಷ್ಟ*'],
  ratew:['rate','rates','ret','retu','bele','beleyu','dara','dar','price','ಬೆಲೆ*','ದರ','ದರಗಳು','ರೇಟ್','ರೇಟು'],
  chg:['make','set','change','maadu*','madu*','maadamma*','maadi*','madi*','badalisu*','badalayisu*','ಮಾಡು*','ಮಾಡಮ್ಮ*','ಮಾಡಿ*','ಬದಲಿಸು*','ಬದಲಾಯಿಸು*','ಮೇಕ್','ಸೆಟ್','ಚೇಂಜ್*'],
  haaku:['haak*','put','ಹಾಕು*','ಹಾಕಮ್ಮ*','ಹಾಕಿ*','ಹಾಕ್ರಿ*'],
@@ -454,13 +444,20 @@ const LDEF={
  itemw:['item','items','aitam*','aitem*','aytam*','ಐಟಂ*','ಐಟಮ್*','sarku*','ಸರಕು*','tarakari*','ತರಕಾರಿ*','vegetable*'],
  review:['parishil*','parishel*','review*','check','read','odu*','ಪರಿಶೀಲಿ*','ರಿವ್ಯೂ*','ಓದು*'],
  fin:['take','final','togo','tago*','tagoli*','togondu*','kodi','ತಗೋ*','ತಗೊಳ್ಳಿ*','ತಗೊ*','ಫೈನಲ್'],
- total:['total','ottu*','altogether','ಟೋಟಲ್','ಒಟ್ಟು*'],
- fill:['idu','ide','idanu','idanna','idannu','ee','ಇದು','ಇದೆ','ಇದನ್ನು','ಇದನ್ನ','ಇದನ್ನೂ','ಈ','ಅದು','ಅದನ್ನು','this','that','is','to','the','a','an','on','in','of','for','and','name','hesaru*','ಹೆಸರು*','amma*','anna*','akka','sir','bro','madam','please','plis','dayavittu*','ಅಮ್ಮ*','ಅಣ್ಣ*','ಅಕ್ಕ','ಸರ್','ಮೇಡಂ','ದಯವಿಟ್ಟು*','ಪ್ಲೀಸ್','ಹೇ','ಅಲ್ವಾ','ಅಲ್ವೇ','ಈಗ','ನೋಡಿ']};
+ total:['total','totalu','totel','tottal','ottu*','ottaagi*','altogether','sum','amount','amt','mottha*','motta*','lekka*','lekkachara*','haana','hana','duddu','dudd','topal','ಟೋಟಲ್*','ಟೊಟಲ್*','ಟೋಟಲು','ಒಟ್ಟು*','ಒಟ್ಟಾರೆ*','ಮೊತ್ತ*','ಲೆಕ್ಕ*','ಹಣ','ದುಡ್ಡು','ಅಮೌಂಟ್*','ಸಮ್'],
+ tell:['tell','say','speak','read','give','show','helu*','hel*','heli*','helamma*','odu*','kodu*','kodi*','torisu*','ಹೇಳು*','ಹೇಳಮ್ಮ*','ಹೇಳಿ*','ಹೇಳ್ರಿ*','ಓದು*','ಕೊಡು*','ತೋರಿಸು*','ಟೆಲ್'],
+ topay:['kodabek*','kodbek*','kodbeku*','kodabeku*','pay','payable','tharbek*','ಕೊಡಬೇಕು*','ಕೊಡ್ಬೇಕು*','ಕೊಡ್ಬೇಕಾ*','ಕಟ್ಟಬೇಕು*','ಪೇ','ಪೇಯಬಲ್*'],
+ aagu:['ayt*','aay*','aag*','ಆಯ್ತ*','ಆಯಿತ*','ಆಗ*','ಆಯ್ತು*'],
+ who:['who','whom','whose','which','yaar*','yar*','yaru*','yaaryaar*','yaryar*','yaaru*','yavar*','yaava*','ಯಾರ*','ಯಾರ್ಯಾ*','ಯಾರು*','ಯಾರಿಗೆ*','ಯಾವ*','ಯಾರ್ಯಾರು'],
+ list:['list','lists','names','patti*','lisat*','ಪಟ್ಟಿ*','ಲಿಸ್ಟ್*','ಲಿಸ್ಟು*','ಹೆಸರುಗಳು*','ವಿವರ*','vivara*'],
+ owe:['owe*','owes','owing','ulisi*','ulidavaru*','ಉಳಿಸಿ*','ಉಳಿದವರು*'],
+ ppl:['iddaar*','iruvavar*','iruva*','ulisikond*','people','persons','customers','customer','janar*','jana','gaar*','daar*','ಇರುವವರು*','ಇದ್ದಾರೆ*','ಇದ್ದಾರ*','ಇರುವ*','ಉಳಿಸಿಕೊಂಡ*','ಜನ','ಜನರು','ಗ್ರಾಹಕ*','ಕಸ್ಟಮರ್*','ಸಾಲಗಾರ*','ಬಾಕಿದಾರ*','ಉದ್ರಿದಾರ*'],
+ fill:['idu','ide','idanu','idanna','idannu','ee','ಇದು','ಇದೆ','ಇದನ್ನು','ಇದನ್ನ','ಇದನ್ನೂ','ಈ','ಅದು','ಅದನ್ನು','this','that','is','to','the','a','an','on','in','of','for','and','name','hesaru*','ಹೆಸರು*','amma*','anna*','akka','sir','bro','madam','please','plis','dayavittu*','ಅಮ್ಮ*','ಅಣ್ಣ*','ಅಕ್ಕ','ಸರ್','ಮೇಡಂ','ದಯವಿಟ್ಟು*','ಪ್ಲೀಸ್','money','cash','has','had','got','with','list_','pending_','how','are','you','u','what','whats','doing','me','my','now','do','have','i','it','we','he','she','ok_','ನೀನು','ನೀವು','ಏನು','ಈಗ','ನನಗೆ','ನಂಗೆ','hi','hai','hay','hey','hei','heyy','hello','hallo','helo','hlo','hola','namaste','namaskara*','namaskar*','vanakkam','good','morning','afternoon','evening','ello','ಹಾಯ್','ಹೈ','ಹೆಲೋ','ಹಲೋ','ಹಲ್ಲೋ','ಹಲೊ','ಹಾಯಿ','ಹೇಯ್','ಹೇಯ್','ಹೇ','ಎಲ್ಲಿ','ಏಯ್','ಏಯ','ಏ','ಓ','ಓಯ್','ನಮಸ್ಕಾರ*','ನಮಸ್ತೆ','ನಮಸ್ಕಾರ','ಗುಡ್','ಮಾರ್ನಿಂಗ್','ಈವ್ನಿಂಗ್','ಹೇಗಿದ್ದೀಯ*','ಏನಮ್ಮ*','ಏನಪ್ಪ*','ಅಲ್ವಾ','ಅಲ್ವೇ','ಈಗ','ನೋಡಿ']};
 for(const k in LDEF)LX[k]=mkLex(LDEF[k]);
 function roles(t){if(!t.R){t.R={};if(!t.l)t.l=loose(t.raw);for(const k in LX)if(inL(t.l,LX[k]))t.R[k]=1}return t.R}
 const anyRole=t=>{const r=roles(t);for(const k in r)return true;return false};
 const hasR=(core,k)=>core.some(t=>roles(t)[k]);
-const WAKE=['sundari','sundri','sundry','sundary','sundre','sundaree'].map(skel);
+const WAKE=['sundari','sundri','sundry','sundary','sundre','sundaree','sundiri','sundhri','sundri','sunderi','shundri','sandri','sundra','sunthri','sundari','sundarii','sundiri','soundri','sundhari'].map(skel);
 const isWake=t=>t.key&&t.key.length>=4&&WAKE.some(w=>sim(t.key,w)>=.82);
 function periodOf(core){return hasR(core,'lastp')&&hasR(core,'month')?'lastmonth':hasR(core,'month')?'month':hasR(core,'week')?'week':hasR(core,'yest')?'yest':'today'}
 /* a person's name = whatever is left after wake word, fillers (ಇದನ್ನು …), command roots, numbers and units are removed */
@@ -503,6 +500,12 @@ function interpret(text){
   if(has('howmuch')&&only(['howmuch','yes','total']))return R('total');
   if(only(['total']))return R('total');
  }
+ const M0=mentions(core),NM=nameOf(core);
+ /* total, in any phrasing: ಒಟ್ಟು / ಟೋಟಲ್ / ಬಿಲ್ ಹೇಳು / ಎಷ್ಟು ಕೊಡಬೇಕು / ಲೆಕ್ಕ / how much do I pay … */
+ const TOT=has('total')||has('topay')||has('aagu')&&has('howmuch')||(has('txn')&&!has('next')&&!has('credit'));
+ if(TOT&&!M0.length&&!nums.length&&!NM&&!has('credit')&&!has('due')&&!has('earn')&&!has('go')&&!has('newword')&&!has('who')&&!has('list')&&!has('review')&&!has('ratew'))return R('total');
+ /* who are the creditors? */
+ if((has('credit')||has('due')||has('owe'))&&!NM&&!nums.length&&(has('who')||has('list')||has('all')||has('ppl')||core.some(t=>/(ors|gaar|daar)$/.test(loose(t.raw)))))return R('creditors');
  /* B · new item */
  if(has('newword')&&has('itemw')){const kn=[],en=[];let unit=null;
   for(const t of core){if(t.u){unit=unit||(t.u.k==='w'?'kg':'pc');continue}if(t.n!=null||t.m||t.rs||t.rate||t.per||isWake(t)||anyRole(t))continue;(/[ಀ-೿]/.test(t.raw)?kn:en).push(t.raw)}
@@ -518,13 +521,13 @@ function interpret(text){
   if(has('howmuch'))return R('creditq',{name});
   if(nums.length&&name&&!S.bill.length)return R('ledger',{name,type:'due',amt:Math.round(last(nums).v*100)});
   return R('credit',{name})}
- if(has('due')||has('pay')){const name=nameOf(core);
+ if(has('due')||has('pay')||has('owe')||has('topay')){const name=nameOf(core);
   if(nums.length&&name)return R('ledger',{name,type:has('pay')?'pay':'due',amt:Math.round(last(nums).v*100)});
   if(has('pay')&&has('all')&&name)return R('ledger',{name,type:'pay',amt:null});
   if(has('howmuch')||cnt<=2)return R('creditq',{name})}
  if(has('earn'))return R('earn',{period:periodOf(core)});
  /* F · mentions */
- const M=mentions(core);
+ const M=M0;
  if(!M.length&&has('howmuch')&&!G.length){if(has('today')||has('yest')||has('month')||has('week'))return R('earn',{period:periodOf(core)});return R('total')}
  const fin=has('fin')||(has('total')&&nums.length>0);
  if(M.length&&(has('howmuch')||has('ratew'))&&!nums.length)return R('rateq',{r:M[0].r});
@@ -553,7 +556,7 @@ function interpret(text){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ERR={'not-allowed':'Microphone permission denied.','no-speech':'Nothing heard – try again.','audio-capture':'No microphone found.','network':'Speech service unreachable – check internet, or type.','language-not-supported':'This language is not available on this device – try another language setting.'};
 let cur=null;
-const SD={on:false,awake:false,lang:'kn',tab:'bill',mode:'sundri',await:null,focus:null,last:'',lastT:0,speakUntil:0,awakeTm:0,tm:0,addr:false,rateCtx:null,prevRate:null,lastReply:null,spoken:[],force:false};
+const SD={on:false,awake:false,lang:'kn',tab:'bill',mode:'sundri',await:null,focus:null,last:'',lastT:0,speakUntil:0,awakeTm:0,tm:0,addr:false,rateCtx:null,prevRate:null,lastReply:null,spoken:[],held:[],heldTm:0,force:false};
 const langOf=x=>CFG.lang==='kn'?'kn':CFG.lang==='en'?'en':(/[ಀ-೿]/.test(x)?'kn':'en');
 function setSt(c,t){const e=$('#sund');if(!e)return;e.className=c;$('#sst').textContent=t}
 function baseSt(){if(S.pend.length||SD.await)setSt('qq','Waiting for your answer…');else if(SD.awake)setSt('li','Listening… ಕೇಳುತ್ತಿದ್ದೇನೆ');else setSt('sl',SD.on?'Sleeping – say “ಸುಂದ್ರಿ”':'Tap Start, then say “ಸುಂದ್ರಿ”')}
@@ -594,8 +597,9 @@ const RP={
  bal:(n,b)=>M3(n+' ಬಾಕಿ '+rsay(b)+' ರೂಪಾಯಿ ಅಣ್ಣಾ',n+' baaki '+rsay(b)+' rupaayi annaa',n+' owes '+rsay(b)+' rupees, bro'),
  dues:(t,c)=>M3('ಒಟ್ಟು ಬಾಕಿ '+rsay(t)+' ರೂಪಾಯಿ, '+c+' ಖಾತೆ ಅಣ್ಣಾ','ottu baaki '+rsay(t)+' rupaayi '+c+' khaate annaa','Total dues '+rsay(t)+' rupees across '+c+' accounts, bro'),
  earn:(p,e,c,o)=>{const l=PLBL[p]||PLBL.sel;return M3(l[0]+' ಗಳಿಕೆ '+rsay(e)+' ರೂಪಾಯಿ. ಅದರಲ್ಲಿ ಸಾಲ '+rsay(c)+' ರೂಪಾಯಿ. ಒಟ್ಟು ಬಾಕಿ '+rsay(o)+' ರೂಪಾಯಿ ಅಣ್ಣಾ',l[1]+' galike '+rsay(e)+' rupaayi saala '+rsay(c)+' ottu baaki '+rsay(o)+' annaa',l[2]+' earnings '+rsay(e)+' rupees, of which credit '+rsay(c)+'. Total dues '+rsay(o)+' rupees, bro')},
- nav:n=>M3(n+' ತೆರೆದಿದ್ದೇನೆ ಅಣ್ಣಾ',n+' teredidene annaa',n+' is open, bro'),
- conv:()=>M3('ಸಂಭಾಷಣೆ ಮೋಡ್ ಬಳಸಿ ಅಣ್ಣಾ','sambhaashane mode balasi annaa','Use conversation mode for that, bro')};
+ nodues:()=>M3('ಯಾರಿಗೂ ಬಾಕಿ ಇಲ್ಲ ಅಣ್ಣಾ','yaarigu baaki illa annaa','Nobody owes anything, bro'),
+ creditors:(c,t,L,m)=>M3(c+' ಜನರಿಗೆ ಬಾಕಿ ಇದೆ, ಒಟ್ಟು '+rsay(t)+' ರೂಪಾಯಿ. '+L.map(x=>x[0]+' '+rsay(x[1])).join(', ')+(m>0?', ಇನ್ನೂ '+m+' ಜನ':'')+' ಅಣ್ಣಾ',c+' janarige baaki ide ottu '+rsay(t)+' rupaayi '+L.map(x=>x[0]+' '+rsay(x[1])).join(', ')+(m>0?' innu '+m+' jana':'')+' annaa',c+(c==1?' person owes':' people owe')+' '+rsay(t)+' rupees in total. '+L.map(x=>x[0]+' '+rsay(x[1])).join(', ')+(m>0?', and '+m+' more':'')+', bro'),
+ nav:n=>M3(n+' ತೆರೆದಿದ್ದೇನೆ ಅಣ್ಣಾ',n+' teredidene annaa',n+' is open, bro')};
 const TABN={bill:['ಬಿಲ್ಲಿಂಗ್','Billing'],items:['ಡೇಟಾಬೇಸ್','Database'],rec:['ರೆಕಾರ್ಡ್ಸ್','Records'],guide:['ಗೈಡ್','Guide']};
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()}catch(e){}};if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 const FEM=/female|woman|girl|zira|hazel|samantha|susan|heera|kalpana|veena|priya|lekha|sangeeta|neerja|aditi|swara|raveena|google (uk english female|hindi|us english)/i;
@@ -603,8 +607,10 @@ const pickVoice=lg=>{const L=VOICES.filter(v=>v.lang.toLowerCase().replace('_','
 function speak(m,lang){if(CFG.mute||!('speechSynthesis' in window))return;try{let v,t;
  if(lang==='kn'){v=pickVoice('kn');t=m[0];if(!v){v=pickVoice('en-in')||pickVoice('hi')||pickVoice('en');t=m[1]}}else{v=pickVoice('en-in')||pickVoice('en');t=m[2]}
  const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='kn'?'kn-IN':'en-IN';u.pitch=1.4;u.rate=1.03;   /* light, young voice */
- SD.speakUntil=Date.now()+Math.min(7000,800+t.length*90);SD.spoken.push({k:echoKey(t),t:Date.now()});if(SD.spoken.length>6)SD.spoken.shift();
- u.onend=()=>{SD.speakUntil=Date.now()+600};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ const est=Math.min(6000,500+t.length*70);SD.speakUntil=Date.now()+est;SD.spoken.push({k:echoKey(t),t:Date.now()});if(SD.spoken.length>6)SD.spoken.shift();
+ const fin=()=>{SD.speakUntil=Date.now()+250;setTimeout(flushHeld,320)};u.onend=fin;u.onerror=fin;clearTimeout(SD.heldTm);SD.heldTm=setTimeout(flushHeld,est+700);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* words that arrive while Sundri is speaking are never thrown away – they are held and handled the moment she stops (her own voice is filtered by the echo guard) */
+function flushHeld(){if(Date.now()<SD.speakUntil){clearTimeout(SD.heldTm);SD.heldTm=setTimeout(flushHeld,SD.speakUntil-Date.now()+50);return}const H=SD.held||[];SD.held=[];for(const a of H){try{sundriHandle(a)}catch(e){}}}
 const echoKey=s=>skel(translit(norm(s))).replace(/ /g,'');
 function isEcho(k0){const k=echoKey(k0);if(k.length<5)return false;const n=Date.now();return SD.spoken.some(x=>n-x.t<12000&&Math.min(k.length,x.k.length)/Math.max(k.length,x.k.length)>=.8&&sim(k,x.k)>=.85)}
 const BADK=['bad','nobill','empty','noacct','norate','exists'],QK=['conf','qty','name','cname','amt','sure','ratec','review','newi','newprice','ledc'];
@@ -619,7 +625,7 @@ function acceptPend(i,id){const p=S.pend[i],it=ITEMS.find(x=>x.id===id);if(!p||!
  const q=it.unit===st.it.unit?{k:st.k,q:st.q}:toQty(it,st.last&&st.last.n,st.last&&st.last.u);
  if(p.sd){const pi=priceInfo(Object.assign({},st,{it,k:q.k,q:q.q})),l=putLine(it,q,pi.rate);const f=pi.fix!=null?pi.fix:pi.ask;if(f!=null){l.fix=f;l.ovr=true}}else putLine(it,q,st.price);
  learnKey(it,p.ranked.key);S.pend.splice(i,1);S.paidMan=null;return true}
-function doAdd(r,inner){if(!inner)snap();let ok=false,asked=null;const queue=[],strict=!SD.addr;   /* not addressed to Sundri → only confident, fully-specified items are taken; everything else is ignored silently */
+function doAdd(r,inner){if(!inner)snap();let ok=false,asked=null;const queue=[],strict=false;   /* not addressed to Sundri → only confident, fully-specified items are taken; everything else is ignored silently */
  for(const st of r.lines){const top=st.ranked[0],it=st.it;st.f=st.f.filter(x=>!x.startsWith('Unusual price'));
   if(st.f.some(x=>x.startsWith('Quantity not'))){if(!strict)asked=it;continue}
   if(!(top.score>=.88&&top.p>=.55)||st.f.length){if(!strict)S.pend.push({heard:r.text,ranked:st.ranked,st,sd:1});continue}
@@ -640,7 +646,7 @@ function doOps(r){snap();let ok=false,nb=null;
  if(ok)S.paidMan=null;if(r.lines&&r.lines.length)ok=doAdd(r,true)||ok;
  if(!ok){S.undo.pop();return nb?ack('nobill',nb):ack('bad')}return ack('ok')}
 /* ---- new bill ---- */
-function clearTxn(){S.bill=[];S.pend=[];S.conv=[];S.auto={};S.notes=[];S.excl=[];S.qalt={};S.paidMan=null;S.undo=[];SD.focus=null;SD.await=null;SD.rateCtx=null;$('#cust').value='';$('#paidamt').value='';$('#live').textContent='';$('#sheard').textContent='';$('#dbg').textContent=''}
+function clearTxn(){S.bill=[];S.pend=[];S.conv=[];S.auto={};S.notes=[];S.excl=[];S.qalt={};S.paidMan=null;S.undo=[];SD.focus=null;SD.await=null;SD.rateCtx=null;$('#cust').value='';$('#paidamt').value='';$('#sheard').textContent='';$('#dbg').textContent=''}
 function doNext(){if(!S.bill.length){if(SD.addr)ack('empty');return}const n=S.bills.length;S.pend=[];S.auto={};finalize(false);if(S.bills.length>n)ack('next');else ack('bad')}
 /* ---- credit with name confirmation: ask → (correct) → confirm → save ---- */
 function creditStart(name){if(!S.bill.length){if(SD.addr)ack('empty');return}name=(name||'').trim();
@@ -669,6 +675,10 @@ function stats(L){const o={n:L.length,act:0,billed:0,earn:0,credit:0,disc:0,item
   for(const l of b.lines||[]){const x=o.items[l.en]||(o.items[l.en]={en:l.en,kn:l.kn,k:l.k,q:0,a:0});x.q+=finite(l.q);x.a+=finite(l.a)}}
  o.cash=o.earn-o.credit;return o}
 const outstanding=()=>Object.keys(S.dues).reduce((t,n)=>t+balance(n),0);
+function creditors(){const L=Object.keys(S.dues).map(n=>({n,b:balance(n)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
+ if(!L.length){say('No pending credit.');return ack('nodues')}
+ say('Credit: '+L.map(x=>x.n+' '+inr(x.b)).join(' · '));const top=L.slice(0,5);
+ return ack('creditors',L.length,outstanding(),top.map(x=>[x.n,x.b]),L.length-top.length)}
 function speakEarn(p,range){const[a,z]=range||periodRange(p),st=stats(billsIn(a,z));ack('earn',p,st.earn,st.credit,outstanding())}
 function navTo(t,quiet){setTab(t);if(quiet)return;if(t==='rec')speakEarn('today');else ack('nav',TABN[t][SD.lang==='kn'?0:1])}
 /* ===== M22 Sundri dialogue manager: pending questions first, then commands ===== */
@@ -712,7 +722,8 @@ function run(r){
   case 'undo':{const x=S.undo.pop();if(!x)return ack('bad');const o=JSON.parse(x);S.bill=o.b;S.conv=o.c;S.pend=[];S.paidMan=null;return ack('ok')}
   case 'total':if(!S.bill.length){if(SD.addr)ack('empty');return}return ack('total',rsay(payable().paid));
   case 'credit':return creditStart(r.name);
-  case 'creditq':{const k=r.name&&findPerson(r.name);if(k)return ack('bal',k,balance(k));return ack('dues',outstanding(),Object.keys(S.dues).length)}
+  case 'creditq':{if(r.name){const k=findPerson(r.name);if(k)return ack('bal',k,balance(k));return ack('noacct',r.name)}return creditors()}
+  case 'creditors':return creditors();
   case 'ledger':return askLedger(r.name,r.type,r.amt);
   case 'earn':return speakEarn(r.period);
   case 'nav':return navTo(r.tab);
@@ -742,9 +753,9 @@ function SundriVoice(btn){let rec=null,running=false,wl=null,rs=0,hb=null;
  function stop(){SD.on=false;SD.awake=false;SD.await=null;clearTimeout(SD.awakeTm);clearInterval(hb);try{rec&&rec.stop()}catch(e){}try{wl&&wl.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}ui();baseSt()}
  function go(){if(!SD.on||running)return;try{rec=new SR();rec.lang=CFG.lang==='en'?'en-IN':'kn-IN';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;if('processLocally' in rec)rec.processLocally=!navigator.onLine;const done={};
   rec.onstart=()=>{running=true};
-  rec.onresult=e=>{rs=0;if(Date.now()<SD.speakUntil)return;
+  rec.onresult=e=>{rs=0;
    for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k],alts=Array.from(r).map(a=>a.transcript);
-    if(r.isFinal){if(!done[k]){done[k]=1;sundriHandle(alts)}}else{$('#sheard').textContent=alts[0];if(!SD.awake&&toks(alts[0]).some(isWake))setSt('li','Sundri here…')}}};
+    if(r.isFinal){if(!done[k]){done[k]=1;if(Date.now()<SD.speakUntil){SD.held.push(alts);if(SD.held.length>6)SD.held.shift()}else sundriHandle(alts)}}else{$('#sheard').textContent=alts[0];if(!SD.awake&&toks(alts[0]).some(isWake))setSt('li','Sundri here…')}}};
   rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){say(ERR[e.error]||'Mic error',1);stop()}else if(e.error==='network')say(ERR.network,1)};
   rec.onend=()=>{running=false;if(!SD.on)return;if(++rs>25){say('Mic keeps stopping – tap Start again.',1);stop();return}setTimeout(go,Math.min(3000,150*rs))};
   rec.start()}catch(e){running=false;say('Could not start microphone.',1);stop()}}
@@ -772,8 +783,18 @@ function renderBill(){
  const p=payable(),au=S.auto||{},A=S.bill.reduce((t,l)=>t+act(l),0);
  $('#tot').innerHTML=S.bill.length?`Actual ${inr(A)} &nbsp;−&nbsp; Discount ${inr(A-p.billed)}<br>Billed ${inr(p.billed)}${p.paid<p.billed?' &nbsp;−&nbsp; Round-off '+inr(p.billed-p.paid):''}<br><span class="pay">PAYABLE ${inr(p.paid)}</span>`:'<span class="sm">Total will appear here</span>';
  $('#paidamt').placeholder=S.bill.length?(p.paid/100).toFixed(2):'Paid ₹';
+ $('#totv').textContent=S.bill.length?inr(p.paid):'₹0';
+ keepLastVisible();
  $('#notes').textContent=(S.notes||[]).concat(au.bargain&&au.paid==null&&S.bill.length?['Bargaining heard – enter the paid amount']:[]).join('\n')}
-function renderItems(){const a=document.activeElement;if(a&&a.classList&&a.classList.contains('rin'))return;
+/* the newest item (or the pending question) is always scrolled into view, between the fixed top panel and the fixed total bar */
+let _nb=0,_np=0;
+function keepLastVisible(){try{if(SD.tab!=='bill')return;const top=$('#top'),bar=$('#totbar');
+ document.documentElement.style.setProperty('--topH',((top&&top.offsetHeight)||200)+8+'px');document.documentElement.style.setProperty('--botH',((bar&&bar.offsetHeight)||70)+10+'px');
+ const nb=S.bill.length,np=S.pend.length,rows=document.querySelectorAll('#bill tr'),pe=document.querySelector('#pend .card');
+ if(np>_np&&pe)pe.classList.add('pnd'),pe.scrollIntoView({block:'nearest'});
+ else if(nb>_nb&&rows.length>1)rows[rows.length-1].scrollIntoView({block:'nearest'});
+ _nb=nb;_np=np}catch(e){}}
+function renderItems(){const a=document.activeElement;if(SD.tab==='items'&&a&&a.classList&&a.classList.contains('rin'))return;   /* never overwrite a rate being typed; but always refresh otherwise */
  $('#ilist').innerHTML=S.cat.map((c,i)=>`<div class="irow"><div><b>${esc(c.en)}</b> <span class="sm">${esc(c.kn)}</span></div><div class="ir">₹<input class="rin" type="number" inputmode="decimal" step="0.5" min="0" value="${c.rs}" data-a="irate" data-i="${i}"><span class="sm">/${c.unit}</span><button data-a="ied" data-i="${i}">✎</button><button data-a="idel" data-i="${i}">✕</button></div></div>`).join('')||'<div class="sm">No items – add one below.</div>'}
 const dl=d=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 function recRange(){const m=$('#fm').value;
@@ -791,12 +812,11 @@ function renderRec(){const m=$('#fm').value;$('#fd').hidden=m!=='day';$('#fmo').
 function renderDues(){
  $('#dues').innerHTML=Object.keys(S.dues).map(n=>`<div class="card"><b>${esc(n)}</b> – due <b>${inr(balance(n))}</b> <button data-a="settle" data-n="${esc(n)}">Settle</button><details><summary>${S.dues[n].length} entries</summary>${S.dues[n].map(e=>`<div class="sm">${new Date(e.ts).toLocaleDateString('en-IN')} ${e.type==='due'?'+':'−'}${inr(e.amt)} ${esc(e.note||'')}</div>`).join('')}</details></div>`).join('')||'<div class="sm">No pending dues</div>';
  $('#setl').innerHTML=S.settled.map(x=>esc(x.name)+' – cleared '+new Date(x.clearedAt).toLocaleDateString('en-IN')).join('<br>')||'None'}
-function render(){try{renderBill();renderItems();if(SD.tab==='rec')renderRec()}catch(e){say('Display error: '+e.message,1)}}
-function applyPanel(){const b=SD.tab==='bill',conv=b&&SD.mode==='conv';
- $('#modeSeg').hidden=!b;document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===SD.mode));
- $('#cbox').hidden=!conv;$('.prow').hidden=conv;$('#cmds').hidden=conv;$('#cmd').placeholder=conv?'Type what was said between you and the customer…':'Type a command…'}
-function setTab(t){SD.tab=t;for(const x of['bill','items','rec','guide'])$('#v-'+x).hidden=x!==t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));applyPanel();render()}
-function setMode(m){if(cur)cur();SD.mode=m;applyPanel();baseSt()}
+function render(){for(const f of [renderBill,renderItems,()=>{if(SD.tab==='rec')renderRec()}]){try{f()}catch(e){console.error(e);say('Display error: '+e.message,1)}}}   /* each section isolated: one failure can never freeze the others */
+function applyPanel(){$('#totbar').hidden=SD.tab!=='bill';$('#cmd').placeholder='Type a command…'}
+function setTab(t){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(e){}
+ if(t==='rec'&&!SD.recTouched){const n=new Date();try{$('#fd').value=ymd(n);$('#fmo').value=ymd(n).slice(0,7)}catch(e){}}   /* always open Records on today / this month unless the owner picked a period */
+ SD.tab=t;for(const x of['bill','items','rec','guide'])$('#v-'+x).hidden=x!==t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));applyPanel();render();try{window.scrollTo(0,0)}catch(e){}}
 /* ===== M26 Reports: period filter, CSV download, print / PDF, backup & restore ===== */
 function csvOf(L){const q=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=[['Date','Time','Bill','Customer','Credit','Item','Quantity','Unit','Actual rate','Item amount','Item discount','Bill actual','Bill paid']];
  for(const b of L){const d=new Date(b.ts),act=b.act!=null?b.act:b.total,pd=b.paid!=null?b.paid:b.total;
@@ -810,18 +830,17 @@ function importAll(text){let o;try{o=JSON.parse(text)}catch(e){return say('That 
  if(Array.isArray(o.cat)&&cleanCat(o.cat).length)S.cat=cleanCat(o.cat);if(Array.isArray(o.bills))S.bills=cleanBills(o.bills);if(isObj(o.dues))S.dues=cleanDues(o.dues);if(Array.isArray(o.settled))S.settled=o.settled;if(isObj(o.learn))S.learn=o.learn;if(isObj(o.freq))S.freq=o.freq;
  buildItems();save();render();say('Backup restored.')}
 /* ===== M27 Command catalogue (the drop-down) ===== */
-const CMDS=[['Call / control',['ಸುಂದ್ರಿ','Sundri','ಸುಂದ್ರಿ ವಿಶ್ರಾಂತಿ','Sundri rest','ಸುಂದ್ರಿ ಸಹಾಯ','ತೆಗಿ','undo']],
- ['Billing',['ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ ಟೊಮೇಟೊ ಅರ್ಧ ಕೆಜಿ','Sundri onion 2 kg tomato half kg','ಒಂದು ಕೆಜಿ ಆನಿಯನ್','ಕ್ಯಾರೆಟ್ ಅರ್ಧ ಕೆಜಿ','ಆಲೂಗಡ್ ಎರಡು ಕೆಜಿ','4 kg onion Rs.70','4 kg onion 100 per kg','ಈರುಳ್ಳಿ 70 ಬೇಡ 60 ಮಾಡಮ್ಮ','ಈರುಳ್ಳಿ ಅರವತ್ತು','onion 60','ತಗೋ 650','take 650','ಎಷ್ಟಾಯ್ತು','ಎಷ್ಟು ಆಯ್ತಮ್ಮ','ಈರುಳ್ಳಿ ಬೇಡ','ಹೌದು','ಅಲ್ಲ']],
+const CMDS=[['Call / control',['ಸುಂದ್ರಿ','Sundri','hi Sundri','hey Sundri','ಹಾಯ್ ಸುಂದ್ರಿ','ಹಲೋ ಸುಂದ್ರಿ','ಸುಂದ್ರಿ ವಿಶ್ರಾಂತಿ','Sundri rest','ಸುಂದ್ರಿ ಸಹಾಯ','ತೆಗಿ','undo']],
+ ['Billing',['ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ ಟೊಮೇಟೊ ಅರ್ಧ ಕೆಜಿ','Sundri onion 2 kg tomato half kg','ಒಂದು ಕೆಜಿ ಆನಿಯನ್','ಕ್ಯಾರೆಟ್ ಅರ್ಧ ಕೆಜಿ','ಆಲೂಗಡ್ ಎರಡು ಕೆಜಿ','4 kg onion Rs.70','4 kg onion 100 per kg','ಈರುಳ್ಳಿ 70 ಬೇಡ 60 ಮಾಡಮ್ಮ','ಈರುಳ್ಳಿ ಅರವತ್ತು','onion 60','ತಗೋ 650','take 650','ಎಷ್ಟಾಯ್ತು','ಎಷ್ಟು ಆಯ್ತಮ್ಮ','ಟೋಟಲ್','ಒಟ್ಟು ಹೇಳು','ಬಿಲ್ ಹೇಳಮ್ಮ','ಎಷ್ಟು ಕೊಡಬೇಕು','what is the total','how much do I pay','ಈರುಳ್ಳಿ ಬೇಡ','ಹೌದು','ಅಲ್ಲ']],
  ['New bill / credit',['ಸುಂದ್ರಿ ಹೊಸದು','Sundri next','next','ನೆಕ್ಸ್ಟ್','ಸುಂದ್ರಿ ಇದನ್ನು ಸಾಲಕ್ಕೆ ಹಾಕು','ಸುಂದ್ರಿ ಇದನ್ನು ಸಾಲಕ್ಕೆ ಹಾಕು ರಮೇಶ್','ಇದು ಉದ್ರಿ','this is credit name Ramesh']],
  ['Database',['ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎಷ್ಟಮ್ಮ','ಕೆಜಿ 40 ಮಾಡಮ್ಮ','ಕೆಜಿ 40','ಈರುಳ್ಳಿ ದರ 40','ಹಿಂದಿನ ದರ','ದರ ಪರಿಶೀಲಿಸು','read all rates','ಹೊಸ ಐಟಂ ಬೀನ್ಸ್ ಕೆಜಿ 80','new item mango per kg 120']],
- ['Records and accounts',['ಬಿಲ್ಲಿಂಗ್‌ಗೆ ಹೋಗು','ಡೇಟಾಬೇಸ್‌ಗೆ ಹೋಗು','ರೆಕಾರ್ಡ್ಸ್‌ಗೆ ಹೋಗು','ಗೈಡ್ ತೋರಿಸು','ಇವತ್ತಿನ ಗಳಿಕೆ ಎಷ್ಟು','ನಿನ್ನೆ ಗಳಿಕೆ','ಈ ತಿಂಗಳ ಗಳಿಕೆ','ಸಾಲ ಎಷ್ಟು','ರಮೇಶ್ ಬಾಕಿ ಎಷ್ಟು','ರಮೇಶ್ 200 ಕೊಟ್ಟ','ರಮೇಶ್ 300 ಸಾಲ']]];
+ ['Records and accounts',['ಬಿಲ್ಲಿಂಗ್‌ಗೆ ಹೋಗು','ಡೇಟಾಬೇಸ್‌ಗೆ ಹೋಗು','ರೆಕಾರ್ಡ್ಸ್‌ಗೆ ಹೋಗು','ಗೈಡ್ ತೋರಿಸು','ಇವತ್ತಿನ ಗಳಿಕೆ ಎಷ್ಟು','ನಿನ್ನೆ ಗಳಿಕೆ','ಈ ತಿಂಗಳ ಗಳಿಕೆ','ಸಾಲ ಎಷ್ಟು','ಯಾರ್ಯಾರಿಗೆ ಸಾಲ ಇದೆ','ಸಾಲದ ಪಟ್ಟಿ','who owes money','credit list','ರಮೇಶ್ ಬಾಕಿ ಎಷ್ಟು','ರಮೇಶ್ 200 ಕೊಟ್ಟ','ರಮೇಶ್ 300 ಸಾಲ']]];
 function buildCmds(){$('#cmds').innerHTML='<option value="">▾ Commands list (pick one to test)</option>'+CMDS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('')}
 /* ===== M28 Events ===== */
 let armed=-1,editId=null;
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,a=b.dataset.a;
  try{
  if(a==='tab'){setTab(b.dataset.t);if(b.dataset.t==='rec'&&SD.on)speakEarn('today');return}
- if(a==='mode'){setMode(b.dataset.m);return}
  if(a==='acc'){snap();acceptPend(i,b.dataset.id)}
  else if(a==='pq'){const p=S.pend[i];if(!p)return;snap();setLine(p.st.it,{k:p.st.k,q:+b.dataset.q},p.st.price,'m');delete S.qalt[p.st.it.id];S.pend.splice(i,1)}
  else if(a==='oved'){const l=S.bill[i];$('#cmd').value=(l.k==='w'?l.q/1000+' kg':l.q+' pc')+' '+l.en+' Rs.'+amt(l)/100;SD.force=true;$('#typed').open=true;$('#cmd').focus();return}
@@ -835,12 +854,12 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
 const net=()=>{$('#net').textContent=navigator.onLine?'● online':'○ offline'};addEventListener('online',net);addEventListener('offline',net);
 window.onerror=m=>{say('Error: '+m,1)};
 function applyPrefs(){$('#lang').value=CFG.lang;$('#theme').value=CFG.theme;document.documentElement.setAttribute('data-theme',CFG.theme);$('#mute').textContent=CFG.mute?'🔇 Voice off':'🔊 Voice on';Store.set('pref',{lang:CFG.lang,theme:CFG.theme,mute:CFG.mute})}
-$('#lang').onchange=()=>{CFG.lang=$('#lang').value;applyPrefs();if(SD.on){say('Language changed – tap Stop and Start Sundri to apply.')}};
+$('#lang').onchange=()=>{CFG.lang=$('#lang').value;applyPrefs();render();if(SD.on){say('Language changed – tap Stop and Start Sundri to apply.')}};
 $('#theme').onchange=()=>{CFG.theme=$('#theme').value;applyPrefs()};
 $('#mute').onclick=()=>{CFG.mute=!CFG.mute;try{speechSynthesis.cancel()}catch(e){}applyPrefs()};
-ConvVoice($('#mic'));SundriVoice($('#smic'));
+SundriVoice($('#smic'));
 $('#paidamt').onchange=()=>{const v=$('#paidamt').value;S.paidMan=v===''?null:Math.max(0,Math.round(+v*100));render()};
-$('#cgo').onclick=()=>{const v=$('#cmd').value.trim();if(!v)return;if(SD.mode==='conv'&&SD.tab==='bill'&&!SD.force){S.conv.push(v);S.qalt={};commit()}else sundriHandle([v],{typed:true});SD.force=false;$('#cmd').value=''};
+$('#cgo').onclick=()=>{const v=$('#cmd').value.trim();if(!v)return;sundriHandle([v],{typed:true});SD.force=false;$('#cmd').value=''};
 $('#cmd').onkeydown=e=>{if(e.key==='Enter')$('#cgo').click()};
 $('#cmds').onchange=()=>{const v=$('#cmds').value;if(v){$('#cmd').value=v;$('#cmd').focus()}$('#cmds').selectedIndex=0};
 $('#paid').onclick=()=>{finalize(false)};$('#cred').onclick=()=>{finalize(true)};
@@ -852,7 +871,7 @@ $('#isave').onclick=()=>{const en=$('#in-en').value.trim(),kn=$('#in-kn').value.
  if(editId){const c=S.cat.find(x=>x.id===editId);if(c){c.en=en||kn;c.kn=kn;c.unit=un;c.rs=rs;c.al=al}}else{let id=(en||kn).toLowerCase(),n=1;while(S.cat.some(x=>x.id===id))id=(en||kn).toLowerCase()+(++n);S.cat.push({id,en:en||kn,kn,unit:un,rs,al})}
  editId=null;$('#ititle').textContent='Add item';buildItems();save();render();['in-en','in-kn','in-al','in-pr'].forEach(x=>$('#'+x).value='');say('Item saved.')};
 $('#rvw').onclick=()=>{if(!SD.on){say('Tap Start Sundri first, then try again.',1);return}SD.awake=true;keepAwake();SD.addr=true;try{reviewStep(0)}finally{SD.addr=false}};
-['fm','fd','fmo','f1','f2'].forEach(x=>$('#'+x).onchange=renderRec);
+['fm','fd','fmo','f1','f2'].forEach(x=>$('#'+x).onchange=()=>{SD.recTouched=true;renderRec()});
 $('#rspeak').onclick=()=>{const R=recRange();SD.lang=CFG.lang==='en'?'en':'kn';speakEarn('sel',[R.a,R.z])};
 $('#rprint').onclick=()=>{try{window.print()}catch(e){say('Printing is not available here.',1)}};
 $('#rcsv').onclick=()=>{const R=recRange();download('simple-report-'+(R.a||'all')+(R.z&&R.z!==R.a?'_to_'+R.z:'')+'.csv',csvOf(billsIn(R.a,R.z).sort((x,y)=>x.id-y.id)),'text/csv;charset=utf-8')};
@@ -860,9 +879,9 @@ $('#ladd').onclick=()=>ledgerCommit($('#ln').value,'due',Math.round(+$('#la').va
 $('#exp').onclick=exportAll;$('#impb').onclick=()=>$('#imp').click();
 $('#imp').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importAll(String(r.result));r.onerror=()=>say('Could not read the file.',1);r.readAsText(f);e.target.value=''};
 /* ===== M29 Self-test (never touches saved data) ===== */
-function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues:S.dues,settled:S.settled,cat:S.cat,pend:S.pend,undo:S.undo,paidMan:S.paidMan,auto:S.auto,notes:S.notes,excl:S.excl,conv:S.conv,freq:S.freq,learn:S.learn}),sdb={await:SD.await,rateCtx:SD.rateCtx,focus:SD.focus,tab:SD.tab,awake:SD.awake,prevRate:SD.prevRate},mute=CFG.mute,lg=CFG.lang;
+function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues:S.dues,settled:S.settled,cat:S.cat,pend:S.pend,undo:S.undo,paidMan:S.paidMan,auto:S.auto,notes:S.notes,excl:S.excl,conv:S.conv,freq:S.freq,learn:S.learn}),sdb={on:SD.on,await:SD.await,rateCtx:SD.rateCtx,focus:SD.focus,tab:SD.tab,awake:SD.awake,prevRate:SD.prevRate},mute=CFG.mute,lg=CFG.lang;
  TESTING=true;CFG.mute=true;SD.tab='bill';
- const ok=(c,t)=>R.push((c?'PASS ':'FAIL ')+t);
+ let grp='General';const ok=(c,t)=>R.push((c?'PASS ':'FAIL ')+'['+grp+'] '+t);
  const Lin=(id,q,paise,db)=>({id,en:id,kn:'',k:'w',q,paise,db:db||paise,fix:null,src:'m'});
  const bill654=()=>{S.bill=[Lin('onion',6000,10900,3500)];SD.focus='onion'};
  const T=[['ಸುಂದ್ರಿ','wake'],['sundri','wake'],['ಸುಂದರಿ','wake'],['Sundry','wake'],
@@ -881,10 +900,12 @@ function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues
   ['ಸುಂದ್ರಿ ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ ಟೊಮೇಟೊ ಅರ್ಧ ಕೆಜಿ','add',x=>x.lines.length===2],['Sundri onion 2 kg tomato half kg','add',x=>x.lines.length===2&&x.lines.find(l=>l.it.id==='tomato').q===500],
   ['4 kg onion Rs.70','add',x=>{const l=x.lines[0],p=priceInfo(l);return l.q===4000&&p.fix===7000}],['4 kg onion 35','add',x=>priceInfo(x.lines[0]).ask===3500],['4 kg onion 100 per kg','add',x=>priceInfo(x.lines[0]).rate===10000],
   ['ಇಂದು ಮಳೆ ಬರುತ್ತೆ','none'],['hello how are you','none']];
+ grp='Commands understood';
  for(const[t,k,f]of T){S.bill=[];let x;try{x=interpret(t)}catch(e){x={kind:'ERR '+e.message}}ok(x.kind===k&&(!f||f(x)),'“'+t+'” → '+x.kind)}
- bill654();
+ grp='Price change and final amount';bill654();
  for(const[t,k,f]of [['ಈರುಳ್ಳಿ 70 ಬೇಡ 60 ಮಾಡಮ್ಮ','ops',x=>x.ops[0].rate===60],['onion 60','ops',x=>x.ops[0].rate===60],['ಈರುಳ್ಳಿ ಅರವತ್ತು','ops',x=>x.ops[0].rate===60],['60','ops',x=>x.ops[0].rate===60],['take 650','final',x=>x.amount===650],['ತಗೋ 650','final',x=>x.amount===650],['650','final',x=>x.amount===650],['ಈರುಳ್ಳಿ ಬೇಡ','ops',x=>x.ops[0].t==='remove']]){const x=interpret(t);ok(x.kind===k&&f(x),'bill: “'+t+'” → '+x.kind)}
  /* dialogue flows */
+ grp='Dialogues';
  const say1=t=>sundriHandle([t],{typed:true});
  S.bill=[];S.bills=[];S.dues={};SD.await=null;SD.last='';
  bill654();say1('ಸುಂದ್ರಿ ಇದನ್ನು ಸಾಲಕ್ಕೆ ಹಾಕು');ok(SD.await&&SD.await.k==='name','flow: credit without name asks for the name');
@@ -906,25 +927,62 @@ function selfTest(){const R=[],bk=JSON.stringify({bill:S.bill,bills:S.bills,dues
  say1('ರಮೇಶ್ 200 ಕೊಟ್ಟ');ok(!SD.await||SD.await.k!=='ledger','flow: payment for unknown person is refused');
  S.bill=[];say1('ಕ್ಯಾರೆಟ್ ಅರ್ಧ ಕೆಜಿ');ok(S.bill.length===1&&S.bill[0].id==='carrot'&&S.bill[0].q===500,'flow: ಕ್ಯಾರೆಟ್ → carrot 500 g');
  S.bill=[];say1('ಸುಂದ್ರಿ ಕ್ಸ್ಯಾಝ್ ಬ್ಲಾಬ್ಲಾ');ok(!S.bill.length,'flow: unknown words never billed');
+
+ /* ---- calling Sundri: greetings, sleeping, continuous listening ---- */
+ grp='Calling Sundri';SD.on=true;
+ for(const t of ['hi sundri','hey Sundri','hello sundri','hai sundri','hi hi sundri how are you','ಹಾಯ್ ಸುಂದ್ರಿ','ಹಲೋ ಸುಂದ್ರಿ','ಹೇ ಸುಂದ್ರಿ','ನಮಸ್ಕಾರ ಸುಂದ್ರಿ','ಸುಂದ್ರಿ ಏನಮ್ಮ','sundri','ಸುಂದರಿ']){S.bill=[];ok(interpret(t).kind==='wake','“'+t+'” → wake')}
+ const voice=t=>{SD.last='';SD.lastT=0;sundriHandle([t])};
+ S.bill=[];S.pend=[];SD.await=null;SD.awake=false;voice('ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ');ok(!S.bill.length,'asleep: items said without her name are ignored');
+ SD.lastReply=null;voice('hi sundri');ok(SD.awake&&SD.lastReply&&/ಹೇಳಿ|tell me/.test(SD.lastReply.join('|')),'“hi sundri” wakes her and she answers');
+ voice('ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ');ok(S.bill.length===1,'awake: next item needs no name (she keeps listening)');
+ voice('hey sundri');ok(SD.awake&&S.bill.length===1,'calling again does not disturb the bill');
+ /* ---- yes / no equivalents ---- */
+ grp='Yes / No equivalents';
+ for(const t of ['ಹೌದು','ಆಯ್ತು','ಆಯಿತು','ಸರಿ','ಸರಿಯಾಗಿದೆ','ಆಗಲಿ','ಹೂಂ','ಓಕೆ','okay','yes','yeah','correct','sure','ಆಯ್ತು ಅಣ್ಣಾ','ಹೌದಪ್ಪ']){S.bill=[];ok(interpret(t).kind==='yes','“'+t+'” = yes')}
+ for(const t of ['ಬೇಡ','ಬೇಡಮ್ಮ','ಇಲ್ಲ','ಇಲ್ಲಮ್ಮ','ಅಲ್ಲ','ತಪ್ಪು','ಕ್ಯಾನ್ಸಲ್','no','nope','cancel','wrong']){S.bill=[];ok(interpret(t).kind==='no','“'+t+'” = no')}
+ S.bill=[];S.pend=[];SD.await=null;voice('ಆಲೂಗ ಎರಡು ಕೆಜಿ');ok(S.pend.length===1,'unsure word → she asks “…ಹೌದಾ?”');voice('ಆಯ್ತು');ok(!S.pend.length&&S.bill.length===1&&S.bill[0].id==='potato'&&S.bill[0].q===2000,'“ಆಯ್ತು” confirms the item');
+ S.bill=[];S.pend=[];voice('ಟೊಮ ಒಂದು ಕೆಜಿ');ok(S.pend.length===1,'second unsure word also asks');voice('ಬೇಡ');ok(!S.pend.length&&!S.bill.length,'“ಬೇಡ” rejects the item');
+ /* ---- successive items, also after switching tabs, spoken without her name ---- */
+ grp='Successive items and tabs';S.bill=[];S.pend=[];SD.await=null;SD.awake=true;
+ {const seq=[['ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ','onion'],['ಟೊಮೇಟೊ ಒಂದು ಕೆಜಿ','tomato'],['ಕ್ಯಾರೆಟ್ ಅರ್ಧ ಕೆಜಿ','carrot'],['ಬದನೆಕಾಯಿ ಮೂರು ಕೆಜಿ','brinjal'],['potato 2 kg','potato'],['ಕ್ಯಾಬೇಜ್ ಒಂದು ಕೆಜಿ','cabbage'],['ಬೀನ್ಸ್ ಅರ್ಧ ಕೆಜಿ','beans'],['ಸುಂದ್ರಿ ಹೂಕೋಸ್ ಎರಡು ಕೆಜಿ','cauliflower']];
+  seq.forEach(([t,id],n)=>{if(n===2){setTab('items');setTab('rec')}if(n===4){setTab('bill')}voice(t);ok(S.bill.length===n+1&&S.bill.some(l=>l.id===id),'item '+(n+1)+' “'+t+'” → '+id+(n===2?' (after Database and Records tabs)':'')+(n===4?' (after returning to Billing)':''))})}
+ SD.awake=true;S.bill=[];voice('ಈರುಳ್ಳಿ ಎರಡು ಕೆಜಿ');SD.speakUntil=Date.now()+60000;SD.held=[['ಟೊಮೇಟೊ ಒಂದು ಕೆಜಿ']];SD.speakUntil=0;flushHeld();ok(S.bill.length===2,'words heard while she was speaking are not lost');
+ /* ---- total, asked in many ways ---- */
+ grp='Total';S.bill=[Lin('onion',2000,3500)];S.pend=[];SD.await=null;SD.awake=true;
+ for(const t of ['ಟೋಟಲ್','ಒಟ್ಟು ಎಷ್ಟು','ಒಟ್ಟು ಹೇಳು','ಬಿಲ್ ಎಷ್ಟು','ಬಿಲ್ ಹೇಳಮ್ಮ','ಎಷ್ಟಾಯ್ತು','ಎಷ್ಟಾಯಿತು ಅಮ್ಮ','ಎಷ್ಟಾಗುತ್ತೆ','ಎಷ್ಟು ಕೊಡಬೇಕು','ಲೆಕ್ಕ ಹೇಳು','ಮೊತ್ತ ಎಷ್ಟು','ಸುಂದ್ರಿ ಟೋಟಲ್','total','what is the total','how much','how much do I pay','tell me the bill','total bill']){SD.lastReply=null;voice(t);ok(SD.lastReply&&SD.lastReply.join('|').includes('70'),'“'+t+'” → she says the total (₹70)')}
+ S.bill=[];SD.lastReply=null;voice('ಒಟ್ಟು ಎಷ್ಟು');ok(!SD.lastReply,'empty bill, not addressed to her → silent');SD.lastReply=null;voice('ಸುಂದ್ರಿ ಒಟ್ಟು ಎಷ್ಟು');ok(SD.lastReply&&/ಖಾಲಿ|empty/.test(SD.lastReply.join('|')),'empty bill, addressed → “ಬಿಲ್ ಖಾಲಿ”');
+ /* ---- credit accounts: who owes, how much ---- */
+ grp='Creditors';const tsn=Date.now();S.dues={'ರಮೇಶ್':[{ts:tsn,type:'due',amt:25000,note:''}],'Suresh':[{ts:tsn,type:'due',amt:10000,note:''}]};S.bill=[];
+ for(const t of ['ಯಾರ್ಯಾರಿಗೆ ಸಾಲ ಇದೆ','ಯಾರ್ಯಾರು ಸಾಲ ಇದ್ದಾರೆ','ಸಾಲದ ಪಟ್ಟಿ','ಸಾಲ ಲಿಸ್ಟ್','ಉದ್ರಿ ಲಿಸ್ಟ್','ಬಾಕಿ ಯಾರಿಗೆ ಇದೆ','ಬಾಕಿ ಇರುವವರು ಯಾರು','ಎಲ್ಲರ ಸಾಲ ಹೇಳು','who owes money','who has credit','credit list','show creditors','list of creditors']){SD.lastReply=null;voice('ಸುಂದ್ರಿ '+t);const r=(SD.lastReply||[]).join('|');ok(r.includes('ರಮೇಶ್')&&r.includes('Suresh')&&r.includes('250')&&r.includes('100'),'“'+t+'” → names and amounts are spoken')}
+ SD.lastReply=null;voice('ರಮೇಶ್ ಎಷ್ಟು ಬಾಕಿ');ok((SD.lastReply||[]).join('|').includes('250'),'one person: ರಮೇಶ್ owes 250');
+ SD.lastReply=null;voice('ರಮೇಶ್ ಎಷ್ಟು ಕೊಡಬೇಕು');ok((SD.lastReply||[]).join('|').includes('250'),'“ರಮೇಶ್ ಎಷ್ಟು ಕೊಡಬೇಕು” → 250');
+ SD.lastReply=null;voice('ಸುಂದ್ರಿ ಮಹೇಶ್ ಎಷ್ಟು ಬಾಕಿ');ok(/ಖಾತೆ ಇಲ್ಲ|No account/.test((SD.lastReply||[]).join('|')),'unknown person → “no account”');
+ S.dues={};SD.lastReply=null;voice('ಸುಂದ್ರಿ ಸಾಲದ ಪಟ್ಟಿ');ok(/ಬಾಕಿ ಇಲ್ಲ|Nobody/.test((SD.lastReply||[]).join('|')),'nobody owes → she says so');
+ /* ---- records: earnings and period filters ---- */
+ grp='Records';S.bills=[{id:tsn,ts:new Date().toISOString(),name:'',credit:false,total:5000,act:5000,paid:5000,bargain:false,lines:[{en:'onion',kn:'',k:'w',q:1000,a:5000,d:0,db:3500,p:5000}]}];
+ SD.lastReply=null;voice('ಸುಂದ್ರಿ ಇವತ್ತಿನ ಗಳಿಕೆ ಎಷ್ಟು');ok((SD.lastReply||[]).join('|').includes('50'),'today’s earnings spoken (₹50)');
+ {const d=new Date(),y=ymd(d),yy=ymd(new Date(d.getTime()-864e5));ok(billsIn(y,y).length===1&&billsIn(yy,yy).length===0,'day filter');ok(billsIn(y.slice(0,7)+'-01',y).length===1,'month / range filter');ok(stats(billsIn(y,y)).earn===5000,'earnings = paid amount')}
+ voice('ಸುಂದ್ರಿ ರೆಕಾರ್ಡ್ಸ್‌ಗೆ ಹೋಗು');ok(SD.tab==='rec','voice navigation → Records');voice('ಸುಂದ್ರಿ ಡೇಟಾಬೇಸ್‌ಗೆ ಹೋಗು');ok(SD.tab==='items','voice navigation → Database');voice('ಸುಂದ್ರಿ ಬಿಲ್ಲಿಂಗ್‌ಗೆ ಹೋಗು');ok(SD.tab==='bill','voice navigation → Billing');
+ /* ---- database review ---- */
+ grp='Database';SD.await=null;voice('ಸುಂದ್ರಿ ದರ ಪರಿಶೀಲಿಸು');ok(SD.await&&SD.await.k==='review'&&SD.await.i===0,'review starts with the first item');voice('ಆಯ್ತು');ok(SD.await&&SD.await.k==='review'&&SD.await.i===1,'“ಆಯ್ತು” keeps the rate → next item');voice('50');ok(SD.await&&SD.await.k==='rate'&&SD.await.rate===50,'a new value → asks to confirm');SD.await=null;setTab(sdb.tab==='guide'?'bill':'bill');
+ /* ---- not understood / chatter ---- */
+ grp='Not understood';S.bill=[];S.pend=[];SD.await=null;SD.awake=true;SD.lastReply=null;voice('ಸುಂದ್ರಿ ಕ್ಸ್ಯಾಝ್ ಬ್ಲಾಬ್ಲಾ');ok(SD.lastReply&&/ಗೊತ್ತಾಗಲಿಲ್ಲ|Didn/.test(SD.lastReply.join('|')),'called by name but not understood → “ಅಣ್ಣಾ ಗೊತ್ತಾಗಲಿಲ್ಲ”');
+ for(const t of ['ಇಂದು ಮಳೆ ಬರುತ್ತೆ','ನಿಮ್ಮ ಮನೆ ಎಲ್ಲಿ','ಬಸ್ ಬಂತು','ನಾಳೆ ಬರ್ತೀನಿ','ನನ್ನ ಹೆಂಡತಿ ಬಂದ್ರು','ಬನ್ನಿ ಬನ್ನಿ','ಹಾಲು ತಗೊಂಡ್ರಾ']){SD.lastReply=null;S.bill=[];voice(t);ok(!S.bill.length&&!SD.lastReply,'chatter “'+t+'” → nothing billed, silent')}
+ /* ---- layout (only where a real browser is present) ---- */
+ if(typeof getComputedStyle==='function'&&document.getElementById){grp='Screen';const g=id=>document.getElementById(id);
+  ok(!g('modeSeg')&&!g('cbox'),'Conversation mode is removed');ok(getComputedStyle(g('top')).position==='sticky','Sundri panel stays at the top');
+  ok(getComputedStyle(g('totbar')).position==='fixed','Total bar stays at the bottom');ok(['visible','clip'].includes(getComputedStyle(g('v-bill')).overflowY),'bill list has no scroll box of its own');
+  setTab('bill');ok(!g('totbar').hidden,'Total bar shown on Billing');setTab('rec');ok(g('totbar').hidden,'Total bar hidden on Records');setTab('bill')}
  const calls=[];{const rr=[stats([]),stats(billsIn('','')).n>=0];ok(rr[1],'stats works')}
  /* restore everything */
- const o=JSON.parse(bk);Object.assign(S,o);SD.await=sdb.await;SD.rateCtx=sdb.rateCtx;SD.focus=sdb.focus;SD.tab=sdb.tab;SD.awake=sdb.awake;SD.prevRate=sdb.prevRate;S.pend=o.pend;CFG.mute=mute;CFG.lang=lg;buildItems();TESTING=false;
- try{render();baseSt()}catch(e){}
+ const o=JSON.parse(bk);Object.assign(S,o);SD.await=sdb.await;SD.rateCtx=sdb.rateCtx;SD.focus=sdb.focus;SD.tab=sdb.tab;SD.awake=sdb.awake;SD.prevRate=sdb.prevRate;SD.on=sdb.on;SD.held=[];SD.speakUntil=0;SD.lastReply=null;SD.last='';if(SD.awake)keepAwake();try{setTab(sdb.tab)}catch(e){}S.pend=o.pend;CFG.mute=mute;CFG.lang=lg;buildItems();TESTING=false;
+ try{render();baseSt();$('#sheard').textContent='';$('#msg').textContent='';$('#dbg').textContent=''}catch(e){}
  return R}
-$('#stest').onclick=()=>{const r=selfTest();$('#stout').textContent=r.filter(x=>x.startsWith('FAIL')).length+' failed of '+r.length+'\n'+r.join('\n')};
+$('#stest').onclick=()=>{const r=selfTest(),f=r.filter(x=>x.startsWith('FAIL')),G={};r.forEach(x=>{const m=/^(PASS|FAIL) \[(.*?)\]/.exec(x);if(m){G[m[2]]=G[m[2]]||[0,0];G[m[2]][1]++;if(m[1]==='PASS')G[m[2]][0]++}});
+ $('#ssum').textContent=f.length?'⚠ '+f.length+' of '+r.length+' checks failed':'✅ All '+r.length+' checks passed';
+ $('#stout').textContent=Object.keys(G).map(k=>(G[k][0]===G[k][1]?'✔ ':'✘ ')+k+' – '+G[k][0]+'/'+G[k][1]).join('\n')+(f.length?'\n\nFailed:\n'+f.join('\n'):'')};
 /* ===== M30 Start-up ===== */
 try{const pf=Store.get('pref',{});if(isObj(pf)){if(['mix','kn','en'].includes(pf.lang))CFG.lang=pf.lang;if(['fresh','indigo','teal','berry','sunrise'].includes(pf.theme))CFG.theme=pf.theme;CFG.mute=!!pf.mute}}catch(e){}
 try{const t=ymd(new Date());$('#fd').value=t;$('#fmo').value=t.slice(0,7);$('#f1').value=$('#f2').value=t;buildCmds();applyPrefs();net();applyPanel();baseSt();render()}catch(e){say('Start-up error: '+e.message,1)}
 
-</script>
-<script>
-/* PWA support only: existing application code above remains unchanged. */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("PWA service worker registration failed:", error));
-  });
-}
-</script>
-
-</body></html>
+</script></body></html>
